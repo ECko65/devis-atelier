@@ -84,7 +84,7 @@ function toast(msg, action) {
   t.innerHTML = esc(msg) + (action ? ` <button class="btn second" style="min-height:40px;color:inherit;border-color:currentColor" data-act="toast-action">${esc(action.label)}</button>` : '');
   if (action) t._action = action.fn;
   document.body.appendChild(t);
-  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), action ? 6000 : 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.classList.add('part'); setTimeout(() => t.remove(), 350); }, action ? 6000 : 2200);
 }
 
 // ---------- Feuilles (fenêtres du bas) ----------
@@ -98,7 +98,11 @@ function feuille(html, auFermer) {
   feuilleFermer = auFermer || null;
   return v.firstElementChild;
 }
-function fermerFeuille() { const v = $('#voile'); if (v) { v.remove(); const f = feuilleFermer; feuilleFermer = null; f && f(); } }
+function fermerFeuille() {
+  const v = $('#voile'); if (!v) return;
+  v.id = ''; v.classList.add('sortie'); setTimeout(() => v.remove(), calme() ? 0 : 320);
+  const f = feuilleFermer; feuilleFermer = null; f && f();
+}
 function confirmer(titre, texte, libOk, fn, danger = true) {
   feuille(`<h3>${esc(titre)}</h3><p>${esc(texte)}</p><div class="actions">
     <button class="btn ${danger ? 'danger' : ''} plein" data-act="conf-ok">${esc(libOk)}</button>
@@ -129,6 +133,31 @@ function render() {
   else if (E.ecran === 'accueil') a.innerHTML = vAccueil();
   else a.innerHTML = vDevis();
   if (E.ecran === 'devis') window.scrollTo(0, y);
+  E.animCarte = E.animZone = E.animNouvelle = null;
+  animerTotal();
+}
+
+// ---------- Animations ----------
+const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Changement d'écran ou d'onglet : fondu enchaîné (View Transitions quand le navigateur sait le faire)
+function transition(fn) {
+  if (document.startViewTransition && !calme()) document.startViewTransition(fn); else fn();
+}
+// Le total glisse vers sa nouvelle valeur au lieu de sauter
+let totalAffiche = null, totalAnim = 0;
+function animerTotal() {
+  const el = $('#b-ttc'); if (!el || !dev) { totalAffiche = null; return; }
+  const cible = calcul(dev).ttc;
+  if (totalAffiche === null || calme() || Math.abs(cible - totalAffiche) < 0.005) { totalAffiche = cible; el.textContent = eur(cible); el.classList.remove('anime'); return; }
+  const depart = totalAffiche, t0 = performance.now(), duree = 550, id = ++totalAnim;
+  el.classList.add('anime');
+  const pas = t => {
+    if (id !== totalAnim) return;
+    const k = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - k, 3);
+    const v = depart + (cible - depart) * e; el.textContent = eur(k < 1 ? v : cible);
+    if (k < 1) requestAnimationFrame(pas); else { totalAffiche = cible; el.classList.remove('anime'); }
+  };
+  requestAnimationFrame(pas);
 }
 
 function entete(petit, titre, gauche = '', droite = '') {
@@ -214,7 +243,7 @@ const stepper = (act, k, val, ref, unite = 'h') => `<span class="stepper">
 function vCarrosserie(c) {
   const choisis = new Set(dev.lines.map(l => l.el));
   let h = `<button class="inter carte-cat" data-act="choisir-cat"><span class="t">Véhicule : <b>${CATS[dev.cat]}</b><small>Sert au prix moyen des pièces</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
-  <div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis)}</div>`;
+  <div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis, E.animZone)}</div>`;
   h += `<h2 class="titre">Éléments (${dev.lines.length})</h2>`;
   if (!dev.lines.length) h += `<p class="note">Aucun élément. Touche une zone de la voiture, ou choisis dans la liste ci-dessous.</p>`;
   h += c.lignes.map(l => carteLigne(l)).join('');
@@ -235,11 +264,12 @@ function carteLigne(l) {
   const ref = `data-u="${l.uid}"`;
   const cmp = comparerEchange(l, dev.taux, dev.cat);
   const resume = `${OPS_COURT[l.op]}${l.op === 'rep' ? ' · ' + NIV[l.niv].toLowerCase() : ''} · ${heures(num(l.t1) + num(l.t2) + num(l.p))}${cmp?.conseil ? ' · ⚠ échange conseillé' : ''}`;
-  let h = `<div class="carte" id="c-${l.uid}"><div class="carte-tete">
+  let h = `<div class="carte${E.animNouvelle === l.uid ? ' nouvelle' : ''}" id="c-${l.uid}"><div class="carte-tete">
     <button class="nom" data-act="carte" ${ref} aria-expanded="${ouverte}">${esc(el.l)}<span>${esc(resume)} ${ouverte ? '▴' : '▾'}</span></button>
     <span class="prix" data-mt="${l.uid}">${eur(l.mt)}</span>
     <button class="suppr" data-act="suppr-ligne" ${ref} aria-label="Retirer ${esc(el.l)}">×</button></div>`;
   if (!ouverte) return h + '</div>';
+  h += `<div class="corps${E.animCarte === l.uid ? ' anim' : ''}">`;
   const OPS_PIL = { rep: 'Réparation<small>+ peinture</small>', ech: 'Échange<small>+ peinture</small>', pei: 'Peinture<small>seule</small>' };
   h += `<span class="lib">Opération</span><div class="pilules egal">${Object.entries(OPS_PIL).map(([k, t]) => pil('op', k, l.op === k, t, ref)).join('')}</div>`;
   if (l.op === 'rep') h += `<span class="lib">Dégât</span><div class="pilules egal">${Object.entries(NIV).map(([k, t]) => pil('niv', k, l.niv === k, t, ref)).join('')}</div>`;
@@ -254,7 +284,7 @@ function carteLigne(l) {
   h += `<div class="dosage">Peinture indicative : apprêt <b>${g.a} g</b> · base <b>${g.b} g</b> · vernis <b>${g.v} g</b>${g.pr ? ` · primaire plastique <b>${g.pr} g</b>` : ''}</div>
     <div class="pilules" style="margin-top:10px">
       <button class="pil opt" aria-pressed="${!!l.peuCouv}" data-act="opt" data-v="peuCouv" ${ref}>Teinte peu couvrante</button>
-      <button class="pil opt" aria-pressed="${!!l.raccord}" data-act="opt" data-v="raccord" ${ref}>Raccord élément voisin</button></div></div>`;
+      <button class="pil opt" aria-pressed="${!!l.raccord}" data-act="opt" data-v="raccord" ${ref}>Raccord élément voisin</button></div></div></div>`;
   return h;
 }
 
@@ -370,7 +400,7 @@ function recapTexte() {
 function majTotaux() {
   if (E.ecran !== 'devis') return;
   const c = calcul(dev);
-  $('#b-ttc') && ($('#b-ttc').textContent = eur(c.ttc));
+  animerTotal();
   $('#b-ht') && ($('#b-ht').textContent = 'HT ' + eur(c.ht));
   c.lignes.forEach(l => { const s = document.querySelector(`[data-mt="${l.uid}"]`); if (s) s.textContent = eur(l.mt); });
   c.bl.forEach((b, i) => { const s = document.querySelector(`[data-bp="${i}"]`); if (s) s.textContent = eur(b.tot); });
@@ -407,8 +437,9 @@ function changerCat(cat) {
 }
 function basculerZone(elId) {
   const l = dev.lines.find(x => x.el === elId);
-  if (l) { E.ouvertes = new Set([l.uid]); render(); defiler(`c-${l.uid}`); return; }
-  const n = ajouterLigne(elId); sauver(); render(); defiler(`c-${n.uid}`);
+  if (l) { E.ouvertes = new Set([l.uid]); E.animCarte = l.uid; render(); defiler(`c-${l.uid}`); return; }
+  // Nouvel élément : on reste sur la voiture pour pouvoir en toucher d'autres ; les détails se règlent ensuite
+  const n = ajouterLigne(elId); E.animZone = elId; E.animNouvelle = n.uid; sauver(); render();
   return n;
 }
 function defiler(id) { requestAnimationFrame(() => { const el = document.getElementById(id); if (el) { const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 110) window.scrollTo({ top: scrollY + r.top - 70, behavior: 'smooth' }); } }); }
@@ -417,13 +448,14 @@ async function ouvrirDevis(id) {
   const d = liste.find(x => x.id === id); if (!d) return;
   dev = normaliser(clone(d)); E.ecran = 'devis'; E.onglet = 'car'; E.tauxOuvert = false;
   E.ouvertes = new Set(dev.lines.length === 1 ? [dev.lines[0].uid] : []);
-  render(); window.scrollTo(0, 0);
+  totalAffiche = null; transition(() => { render(); window.scrollTo(0, 0); });
 }
 async function nouveauDevis() {
   dev = nouveauDevisVide(); liste.push(dev); await ecrireMaintenant();
-  E.ecran = 'devis'; E.onglet = 'car'; E.ouvertes = new Set(); E.tauxOuvert = false; render(); window.scrollTo(0, 0);
+  E.ecran = 'devis'; E.onglet = 'car'; E.ouvertes = new Set(); E.tauxOuvert = false; totalAffiche = null;
+  transition(() => { render(); window.scrollTo(0, 0); });
 }
-async function retourAccueil() { await ecrireMaintenant(); dev = null; E.ecran = 'accueil'; render(); window.scrollTo(0, 0); }
+async function retourAccueil() { await ecrireMaintenant(); dev = null; E.ecran = 'accueil'; transition(() => { render(); window.scrollTo(0, 0); }); }
 
 function saisirValeur(titre, valeur, fn) {
   const f = feuille(`<h3>${esc(titre)}</h3><input class="grosse" id="saisie" inputmode="decimal" value="${esc(nb(valeur))}">
@@ -628,10 +660,10 @@ document.addEventListener('click', async e => {
     case 'menu': return menuPrincipal();
     case 'fermer': return fermerFeuille();
     case 'retour': return retourAccueil();
-    case 'onglet': document.querySelector('.toast')?.remove(); E.onglet = v; render(); window.scrollTo(0, 0); return;
+    case 'onglet': document.querySelector('.toast')?.remove(); E.onglet = v; transition(() => { render(); window.scrollTo(0, 0); }); return;
     case 'voir-devis': if (E.onglet === 'dev') { $('#recap')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } E.onglet = 'dev'; render(); window.scrollTo(0, 0); return;
     case 'zone': return basculerZone(v);
-    case 'carte': if (E.ouvertes.has(u)) E.ouvertes.delete(u); else E.ouvertes = new Set([u]); render(); defiler(`c-${u}`); return;
+    case 'carte': if (E.ouvertes.has(u)) E.ouvertes.delete(u); else { E.ouvertes = new Set([u]); E.animCarte = u; } render(); defiler(`c-${u}`); return;
     case 'op': changerOp(l, v); break;
     case 'passer-ech': changerOp(l, 'ech'); toast(`Échange : ${EL[l.el].l}${dev.pieces.some(p => p.lie === l.uid) ? ', pièce ajoutée' : ''}`); break;
     case 'cat': changerCat(v); fermerFeuille(); break;
@@ -724,8 +756,15 @@ document.addEventListener('click', async e => {
     default: return;
   }
   // Action de modification du devis ouvert : enregistrer et redessiner
-  sauver(); render();
+  sauver(); majTotaux();
+  if (!calme() && (b.matches('.pil, [role=switch]'))) {
+    if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
+    else if (b.classList.contains('opt')) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    else b.parentElement.querySelectorAll(`.pil[data-act="${a}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
+    clearTimeout(rendreT); rendreT = setTimeout(render, 240);
+  } else render();
 });
+let rendreT = null;
 
 // ---------- Mise à jour de l'appli ----------
 let majEnAttente = null, majDemandee = false;

@@ -20,12 +20,12 @@ const ZONES = [
   ['retrod', 'M213 136 L240 136 L240 164 L213 164 Z', 226.5, 150, 'Rétro', 0],
 ];
 
-export function silhouetteSVG(choisis) {
+export function silhouetteSVG(choisis, nouveau = '') {
   const z = ZONES.map(([id, d, x, y, t, rot]) => {
-    const on = choisis.has(id) ? ' on' : '';
+    const on = choisis.has(id) ? ' on' : '', neuf = id === nouveau ? ' neuf' : '';
     const tr = rot ? ` transform="rotate(${rot} ${x} ${y})"` : '';
-    return `<path class="z${on}" d="${d}" data-zone="${id}" role="button" aria-label="${t}"/>` +
-      `<text class="${on.trim()}" x="${x}" y="${y}"${tr}${t === 'Rétro' ? ' style="font-size:7.5px"' : t.length > 9 ? ' style="font-size:10px"' : ''}>${t}</text>`;
+    return `<path class="z${on}${neuf}" d="${d}" data-zone="${id}" role="button" aria-label="${t}"/>` +
+      `<text class="${(on + neuf).trim()}" x="${x}" y="${y}"${tr}${t === 'Rétro' ? ' style="font-size:7.5px"' : t.length > 9 ? ' style="font-size:10px"' : ''}>${t}</text>`;
   }).join('');
   return `<svg viewBox="0 0 240 478" xmlns="http://www.w3.org/2000/svg" aria-label="Voiture vue de dessus, avant en haut">
   <text class="avant" x="120" y="8">▲ AVANT</text>

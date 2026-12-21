@@ -81,7 +81,7 @@ async function audit(page, scenario, mode, ecran) {
   if (r.petitesCibles.length) noter(scenario, mode, 'ralentit', `${ecran} : cibles < 44 px : ${[...new Set(r.petitesCibles)].slice(0, 8).join(' | ')}`);
 }
 
-const ttc = async page => (await page.locator('#b-ttc').textContent()).replace(/\s/g, ' ').trim();
+const ttc = async page => { await page.locator('#b-ttc:not(.anime)').waitFor(); return (await page.locator('#b-ttc').textContent()).replace(/\s/g, ' ').trim(); };
 const eur = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }).replace(/\s/g, ' ');
 
 async function premierLancement(page, init) {
@@ -286,7 +286,7 @@ for (const mode of ['light', 'dark']) {
     await d.tap('[data-act=cat][data-v=cit]', 'Citadine');
     await d.tap('path[data-zone=porteavd]', 'Porte AVD');
     await d.tap('[data-act=niv][data-v=lourd]', 'Lourd');
-    const conseil = await A.page.locator('.alerte.conseil').isVisible();
+    const conseil = await A.page.locator('.alerte.conseil').waitFor({ timeout: 3000 }).then(() => true, () => false);
     await A.page.locator('.alerte.conseil, .note.comparer').first().scrollIntoViewIfNeeded().catch(() => {});
     await capture(A.page, mode, 's5-conseil');
     await audit(A.page, S, mode, 'Conseil échange');

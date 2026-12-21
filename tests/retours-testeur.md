@@ -82,3 +82,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - La barre du total et « Nouveau devis » sont collées en bas de l'écran (coins arrondis seulement en haut), sans vide sous elles.
 - Menu ☰ et flèche retour redessinés : traits plus épais, bien centrés, rond de 48 px.
 - Vérifié en simulant un iPhone à encoche (zone du haut 47 px, barre du bas 34 px), clair et sombre. Gérard : 10 parcours sur 10, 0 problème.
+
+## Tour 13 – v1.0.11 (sélection multiple et animations, demandé par Corentin)
+- Toucher un élément sur la voiture ne fait plus descendre l'écran : on en touche plusieurs d'affilée (vérifié : défilement 0 après 3 éléments), puis on règle les détails dans les cartes en dessous. L'élément touché se remplit en noir avec une animation douce ; plus de message qui cache l'arrière de la voiture. Toucher un élément déjà choisi ouvre sa carte.
+- Animations lentes et fluides (0,35 à 0,55 s, courbe douce) : fenêtres du bas qui montent et redescendent, cartes qui se déplient, fondu entre les écrans et les onglets (la barre du total reste en place), total qui glisse vers sa nouvelle valeur, boutons qui s'enfoncent légèrement, interrupteurs plus doux. Coupées si le téléphone demande « réduire les animations ».
+- 10 parcours sur 10, 0 problème.
