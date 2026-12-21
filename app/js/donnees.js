@@ -9,8 +9,22 @@ export const DEFAUTS = {
     { id: 'geo', l: 'Contrôle géométrie', p: 90 },
   ],
   // Prix moyens des pièces neuves nues (€ HT) par catégorie de véhicule. 0 = inconnu.
-  // À remplir avec donnees/prix-pieces.md (préparé par Claude claude.ai).
-  prix: {},
+  // Prix moyens publics du marché (pièce d'origine neuve nue, € HT), d'après donnees/prix-pieces.md.
+  // Ce ne sont PAS les prix d'achat du garage : ceux-là se saisissent dans l'appli, jamais ici.
+  //            cit  comp  fam  util
+  prix: {
+    pcav:     { cit: 350, comp: 420, fam: 500, util: 320 },
+    capot:    { cit: 450, comp: 520, fam: 620, util: 450 },
+    aileav:   { cit: 200, comp: 240, fam: 290, util: 220 },
+    retro:    { cit: 60,  comp: 70,  fam: 80,  util: 50 },
+    porteav:  { cit: 800, comp: 880, fam: 980, util: 750 },
+    portear:  { cit: 700, comp: 780, fam: 880, util: 900 },
+    bdc:      { cit: 150, comp: 170, fam: 200, util: 170 },
+    pavillon: { cit: 500, comp: 600, fam: 700, util: 650 },
+    ailear:   { cit: 500, comp: 580, fam: 680, util: 600 },
+    hayon:    { cit: 700, comp: 800, fam: 950, util: 650 },
+    pcar:     { cit: 330, comp: 400, fam: 480, util: 300 },
+  },
   seuil: 80, // conseil d'échange quand la réparation atteint ce % du coût de l'échange
   dsp: { s: 40, m: 60, l: 90, xl: 130, bord: 30, ligne: 50, alu: 25, d2: 10, d5: 20 },
   // Dosages peinture (g de produit prêt à l'emploi) : [apprêt, base, vernis] – donnees/dosages-peinture.md
@@ -20,16 +34,15 @@ export const DEFAUTS = {
   },
 };
 
-// Catégories de véhicules (provisoires, à valider dans donnees/prix-pieces.md)
+// Catégories de véhicules (validées dans donnees/prix-pieces.md)
 export const CATS = { cit: 'Citadine', comp: 'Compacte', fam: 'Familiale / SUV', util: 'Utilitaire' };
 export const CATS_COURT = { cit: 'Citad.', comp: 'Comp.', fam: 'Fam.', util: 'Util.' };
 
 // Pièces à prix de référence (G et D au même prix)
 export const PIECES_LIB = {
-  pcav: 'Pare-chocs AV', capot: 'Capot', aileav: 'Aile AV', retro: 'Rétro', porteav: 'Porte AV', portear: 'Porte AR',
+  pcav: 'Pare-chocs AV', capot: 'Capot', aileav: 'Aile AV', retro: 'Rétro (coque seule)', porteav: 'Porte AV', portear: 'Porte AR',
   bdc: 'Bas de caisse', pavillon: 'Pavillon', ailear: 'Aile AR', hayon: 'Hayon / coffre', pcar: 'Pare-chocs AR',
 };
-for (const k in PIECES_LIB) DEFAUTS.prix[k] = Object.fromEntries(Object.keys(CATS).map(c => [c, 0]));
 
 export const DOS_LIB = {
   aileav: 'Aile AV', porte: 'Porte', ailear: 'Aile AR', capot: 'Capot', hayon: 'Hayon / coffre',

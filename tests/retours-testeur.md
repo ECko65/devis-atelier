@@ -92,3 +92,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Capture de Corentin : sous l'heure, l'iPhone ajoute son propre fondu, qu'on ne peut pas couper, et il délavait le bandeau pleine largeur. En bas, une bande claire restait sous la barre noire (le vrai iPhone n'agit pas comme le simulateur).
 - Correction : bandeau en bloc arrondi (comme avant), placé 18 px sous la zone de l'heure, donc le fondu ne tombe que sur le fond. Une bande couleur fond fixe sous l'heure masque ce qui défile dessous. Le fond de la page est noir derrière la barre du bas, et la barre se prolonge vers le bas : plus de bande claire. « GARAGE VILLAGOMEZ » tient sur une ligne.
 - Simulation iPhone à encoche avec fondu, en clair et en sombre : bon. Gérard : 10 parcours sur 10, 0 problème. À confirmer sur le vrai téléphone.
+
+## Tour 15 – v1.0.13 (prix moyens des pièces)
+- Les 44 prix de `donnees/prix-pieces.md` (prix publics constructeur, pièce neuve nue, € HT) sont les valeurs par défaut. Rétro = « coque seule ». Les devis et réglages déjà enregistrés avec des cases vides reprennent ces prix tout seuls.
+- Conseil d'échange avec une réparation lourde, au taux par défaut de 60 €/h et au seuil de 80 % : il apparaît pour les ailes AV, les rétros et les bas de caisse, ainsi que pour le pare-chocs AR d'un utilitaire. Il n'apparaît pas pour les portes, le capot, le hayon, les ailes AR, le pavillon ni le pare-chocs AV. Exemple : une porte AV de citadine coûte 690 € à réparer contre 1 250 € à changer (pièce à 800 €).
+- 10 parcours sur 10, 0 problème.

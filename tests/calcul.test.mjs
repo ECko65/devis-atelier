@@ -31,7 +31,12 @@ assert.deepEqual(dosageLigne({ el: 'capot', op: 'pei' }, taux), { a: 0, b: 280, 
 // 5. Réparer ou changer : porte AVD, pièce citadine à 400 €
 const tx = JSON.parse(JSON.stringify(taux)); tx.prix.porteav.cit = 400;
 const porte = niv => ({ el: 'porteavd', op: 'rep', niv, ...heuresProposees('porteavd', 'rep', niv) });
-assert.equal(comparerEchange(porte('moyen'), taux, 'cit'), null); // prix inconnu : pas de comparaison
+const sansPrix = JSON.parse(JSON.stringify(taux)); sansPrix.prix.porteav.cit = 0;
+assert.equal(comparerEchange(porte('moyen'), sansPrix, 'cit'), null); // prix inconnu : pas de comparaison
+// Prix de référence (donnees/prix-pieces.md) : porte AV citadine 800 €, aile AV citadine 200 €
+assert.equal(taux.prix.porteav.cit, 800); assert.equal(taux.prix.aileav.cit, 200);
+assert.equal(comparerEchange(porte('lourd'), taux, 'cit').conseil, false); // 690 < 80 % de 1250
+assert.equal(comparerEchange({ el: 'aileavd', op: 'rep', niv: 'lourd', ...heuresProposees('aileavd', 'rep', 'lourd') }, taux, 'cit').conseil, true); // 534 ≥ 80 % de 560
 let k = comparerEchange(porte('moyen'), tx, 'cit'); // réparer 9 h × 60 = 540 ; changer 7,5 h × 60 + 400 = 850
 assert.equal(k.rep, 540); assert.equal(k.ech, 850); assert.equal(k.conseil, false);
 k = comparerEchange(porte('lourd'), tx, 'cit'); // 11,5 h × 60 = 690 ≥ 80 % de 850 (680)
