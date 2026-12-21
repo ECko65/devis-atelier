@@ -182,7 +182,7 @@ function vDevis() {
       ${[['car', 'Carrosserie'], ['dsp', 'DSP'], ['dev', 'Devis']].map(([k, l]) => `<button role="tab" aria-selected="${E.onglet === k}" data-act="onglet" data-v="${k}">${l}</button>`).join('')}
     </div></nav><main id="vue">${vues[E.onglet](c)}</main>
     <div class="barre grain"><div class="tot"><small>Total TTC</small><strong id="b-ttc">${eur(c.ttc)}</strong><span class="ht" id="b-ht">HT ${eur(c.ht)}</span></div>
-    <button class="btn-beige" data-act="voir-devis">Devis <i>→</i></button></div>`;
+    ${E.onglet === 'dev' ? '<button class="btn-beige" data-act="partager-recap">Envoyer <i>↗</i></button>' : '<button class="btn-beige" data-act="voir-devis">Devis <i>→</i></button>'}</div>`;
 }
 
 const pil = (act, v, on, txt, extra = '') => `<button class="pil" aria-pressed="${!!on}" data-act="${act}" data-v="${v}" ${extra}>${txt}</button>`;
@@ -194,11 +194,11 @@ const stepper = (act, k, val, ref, unite = 'h') => `<span class="stepper">
 function vCarrosserie(c) {
   const choisis = new Set(dev.lines.map(l => l.el));
   let h = `<button class="inter carte-cat" data-act="choisir-cat"><span class="t">Véhicule : <b>${CATS[dev.cat]}</b><small>Sert au prix moyen des pièces</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
-  <div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis)}</div>
-  <div class="pilules" style="margin-bottom:6px">${ELEMENTS.map(e => pil('zone', e.id, choisis.has(e.id), esc(e.court))).join('')}</div>`;
+  <div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis)}</div>`;
   h += `<h2 class="titre">Éléments (${dev.lines.length})</h2>`;
-  if (!dev.lines.length) h += `<p class="note">Aucun élément. Touche une zone de la voiture ou une pilule ci-dessus.</p>`;
+  if (!dev.lines.length) h += `<p class="note">Aucun élément. Touche une zone de la voiture, ou choisis dans la liste ci-dessous.</p>`;
   h += c.lignes.map(l => carteLigne(l)).join('');
+  h += `<details class="repli liste-el" id="liste-el"${E.listeOuverte ? ' open' : ''}><summary>Choisir dans une liste</summary><div class="dedans"><div class="pilules">${ELEMENTS.map(e => pil('zone', e.id, choisis.has(e.id), esc(e.court))).join('')}</div></div></details>`;
   h += `<h2 class="titre">Pièces</h2>` + dev.pieces.map((p, i) => `<div class="carte"><div class="ligne-piece">
     <label class="champ"><span>Pièce</span><input data-champ="pieces.${i}.lib" value="${esc(p.lib)}" placeholder="ex. Agrafe de pare-chocs"></label>
     <label class="champ"><span>Prix HT €</span><input data-champ="pieces.${i}.prix" inputmode="decimal" value="${esc(p.prix)}" placeholder="0"></label>
@@ -226,7 +226,7 @@ function carteLigne(l) {
   if (cmp) h += cmp.conseil
     ? `<div class="alerte conseil" role="status"><b>⚠ Échange conseillé</b> : réparer prendra plus de temps pour un prix proche.<br>Réparer : <b>${eur(cmp.rep)}</b> · Changer : <b>${eur(cmp.ech)}</b> (pièce ${eur(cmp.piece)} comprise, prix moyen ${CATS[dev.cat].toLowerCase()}).<button class="btn" data-act="passer-ech" ${ref}>Passer en échange</button></div>`
     : `<p class="note comparer">Pour comparer : changer coûterait ${eur(cmp.ech)} (pièce ${eur(cmp.piece)} comprise, prix moyen ${CATS[dev.cat].toLowerCase()}).</p>`;
-  h += `<span class="lib">Heures</span>
+  h += `<span class="lib">Heures <small>· touche le chiffre pour le taper</small></span>
     <div class="pas"><span class="nomh">T1<small>dépose / repose</small></span>${stepper('pas', 't1', l.t1, ref)}</div>
     <div class="pas"><span class="nomh">T2<small>tôlerie</small></span>${stepper('pas', 't2', l.t2, ref)}</div>
     <div class="pas"><span class="nomh">Peinture<small>+ ingrédients</small></span>${stepper('pas', 'p', l.p, ref)}</div>`;
@@ -238,6 +238,7 @@ function carteLigne(l) {
   return h;
 }
 
+const EMPL_PIL = { libre: 'Zone<small>dégagée</small>', bord: 'Bord<small>ou renfort</small>', ligne: 'Ligne<small>de caractère</small>' };
 function vDSP(c) {
   const o = dev.ok, mauvais = !o.pe || !o.pli || !o.acc;
   const sw = (k, t, s) => `<button class="inter" role="switch" aria-checked="${!!o[k]}" data-act="ok" data-v="${k}"><span class="t">${t}${s ? `<small>${s}</small>` : ''}</span><span class="bascule"></span></button>`;
@@ -249,7 +250,7 @@ function vDSP(c) {
     return `<div class="carte"><div class="carte-tete"><span class="nom">Bosse${b.q > 1 ? 's' : ''} ${TAILLES[b.t].toLowerCase()}${b.q > 1 ? 's' : ''}<span>${b.el ? esc(EL[b.el]?.l) : 'Élément non précisé'}</span></span>
       <span class="prix" data-bp="${i}">${eur(b.tot)}</span><button class="suppr" data-act="suppr-bosse" ${ref} aria-label="Supprimer cette ligne de bosses">×</button></div>
       <span class="lib">Taille</span><div class="pilules egal deux">${Object.entries(TAILLES).map(([k, t]) => pil('b-t', k, b.t === k, `${t}<small>${TAILLES_DIM[k]}</small>`, ref)).join('')}</div>
-      <span class="lib">Emplacement</span><div class="pilules">${Object.entries(EMPL).map(([k, t]) => pil('b-e', k, b.e === k, t, ref)).join('')}</div>
+      <span class="lib">Emplacement</span><div class="pilules egal">${Object.entries(EMPL_PIL).map(([k, t]) => pil('b-e', k, b.e === k, t, ref)).join('')}</div>
       <div class="pas" style="margin-top:10px"><span class="nomh">Nombre</span>${stepper('b-q', 'q', b.q, ref, '')}</div>
       <button class="inter" role="switch" aria-checked="${!!b.alu}" data-act="b-alu" ${ref}><span class="t">Panneau aluminium<small>+${nb(dev.taux.dsp.alu)} %</small></span><span class="bascule"></span></button>
       <button class="inter" data-act="b-el" ${ref}><span class="t">Élément concerné<small>${b.el ? esc(EL[b.el]?.l) : 'Facultatif – toucher pour choisir'}</small></span><span aria-hidden="true" style="font-size:22px">›</span></button></div>`;
@@ -264,7 +265,19 @@ function vOngletDevis(c) {
   const t = dev.taux;
   const diff = JSON.stringify(t) !== JSON.stringify(cfg);
   const ch = (k, lab, v, mode = 'decimal') => `<label class="champ"><span>${lab}</span><input data-taux="${k}" inputmode="${mode}" value="${esc(v)}"></label>`;
-  let h = `<details class="repli" id="taux"${E.tauxOuvert ? ' open' : ''}><summary>Taux et tarifs <small>${eur(num(t.t1))}/h…</small></summary><div class="dedans">
+  let h = `<h2 class="titre">Client</h2><div class="carte pile">
+    <label class="champ"><span>Nom</span><input data-champ="cli" value="${esc(dev.cli)}" autocomplete="off" autocapitalize="words"></label>
+    <label class="champ"><span>Téléphone</span><input data-champ="tel" type="tel" inputmode="tel" value="${esc(dev.tel)}" autocomplete="off"></label>
+    <div class="grille2"><label class="champ"><span>Véhicule</span><input data-champ="veh" value="${esc(dev.veh)}" autocomplete="off"></label>
+    <label class="champ"><span>Immat</span><input data-champ="imm" value="${esc(dev.imm)}" autocapitalize="characters" autocomplete="off"></label></div>
+    <label class="champ"><span>Remise commerciale %</span><input data-champ="rem" inputmode="decimal" value="${esc(dev.rem || '')}" placeholder="0"></label></div>
+    <div class="actions"><button class="btn plein" data-act="partager-recap">Envoyer au client</button>
+    <button class="btn second plein" data-act="copier-recap">Copier le récap</button></div>
+    <h2 class="titre">Récapitulatif</h2><div class="recap" id="recap">${recapHTML(c)}</div>
+    <p class="note">À ressaisir dans GTA Pro pour le devis officiel.</p>
+    <h2 class="titre">Statut</h2><div class="pilules egal deux">${Object.entries(STATUTS).map(([k, l]) => pil('statut', k, dev.statut === k, l)).join('')}</div>
+    <h2 class="titre">Autres actions</h2><div class="actions"><button class="btn second plein" data-act="exporter">Envoyer à un autre téléphone</button></div>`;
+  h += `<h2 class="titre">Réglages</h2><details class="repli" id="taux"${E.tauxOuvert ? ' open' : ''}><summary>Taux et tarifs <small>${eur(num(t.t1))}/h…</small></summary><div class="dedans">
     ${diff ? `<div class="alerte" style="border-color:var(--bordure)">Ce devis garde ses propres taux (importé ou fait avant un changement). Modifier un taux ici applique tous les taux de ce téléphone.<button class="btn second" data-act="appliquer-taux">Appliquer les taux du téléphone</button></div>` : ''}
     <span class="lib">Taux horaires (€/h)</span><div class="grille2">${ch('t1', 'T1 dépose', t.t1)}${ch('t2', 'T2 tôlerie', t.t2)}${ch('pt', 'Peinture', t.pt)}${ch('ing', 'Ingrédients (€/h peint.)', t.ing)}${ch('tva', 'TVA %', t.tva)}</div>
     <span class="lib">Forfaits</span><div class="pile">${t.forf.map((f, i) => `<div class="ligne-piece"><label class="champ"><span>Libellé</span><input data-taux="forf.${i}.l" value="${esc(f.l)}"></label><label class="champ"><span>Prix HT €</span><input data-taux="forf.${i}.p" inputmode="decimal" value="${esc(f.p)}"></label></div>`).join('')}</div>
@@ -278,20 +291,9 @@ function vOngletDevis(c) {
     <div class="actions"><button class="btn second plein" data-act="partager-reglages">Partager ces réglages</button>
     <button class="btn second plein" data-act="taux-defaut">Valeurs par défaut</button></div>
     <p class="note">Ces taux sont enregistrés sur ce téléphone et servent aux nouveaux devis.</p></div></details>`;
-  h += `<h2 class="titre">Client</h2><div class="carte pile">
-    <label class="champ"><span>Nom</span><input data-champ="cli" value="${esc(dev.cli)}" autocomplete="off" autocapitalize="words"></label>
-    <label class="champ"><span>Téléphone</span><input data-champ="tel" type="tel" inputmode="tel" value="${esc(dev.tel)}" autocomplete="off"></label>
-    <div class="grille2"><label class="champ"><span>Véhicule</span><input data-champ="veh" value="${esc(dev.veh)}" autocomplete="off"></label>
-    <label class="champ"><span>Immat</span><input data-champ="imm" value="${esc(dev.imm)}" autocapitalize="characters" autocomplete="off"></label></div>
-    <label class="champ"><span>Remise commerciale %</span><input data-champ="rem" inputmode="decimal" value="${esc(dev.rem || '')}" placeholder="0"></label></div>
-    <h2 class="titre">Statut</h2><div class="pilules egal deux">${Object.entries(STATUTS).map(([k, l]) => pil('statut', k, dev.statut === k, l)).join('')}</div>
-    <h2 class="titre">Récapitulatif</h2><div class="recap" id="recap">${recapHTML(c)}</div>
-    <div class="actions"><button class="btn plein" data-act="copier-recap">Copier le récap</button>
-    <button class="btn second plein" data-act="partager-recap">Partager</button>
-    <button class="btn second plein" data-act="exporter">Exporter ce devis</button></div>
-    <p class="note">À ressaisir dans GTA Pro pour le devis officiel.</p>`;
   return h;
 }
+
 
 // ---------- Récapitulatif ----------
 const rl = (a, b, cl = '') => `<div class="rl ${cl}"><span>${a}</span><span>${b}</span></div>`;
@@ -386,8 +388,7 @@ function changerCat(cat) {
 function basculerZone(elId) {
   const l = dev.lines.find(x => x.el === elId);
   if (l) { E.ouvertes = new Set([l.uid]); render(); defiler(`c-${l.uid}`); return; }
-  const n = ajouterLigne(elId); sauver(); render();
-  toast(`✓ Ajouté : ${EL[elId].l}`);
+  const n = ajouterLigne(elId); sauver(); render(); defiler(`c-${n.uid}`);
   return n;
 }
 function defiler(id) { requestAnimationFrame(() => { const el = document.getElementById(id); if (el) { const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 110) window.scrollTo({ top: scrollY + r.top - 70, behavior: 'smooth' }); } }); }
@@ -454,11 +455,11 @@ async function partagerReglages() {
 async function feuilleEnvoi(titre, texte, intro = '') {
   const copie = await copier(texte);
   feuille(`<h3>${esc(titre)}</h3>${intro ? `<p>${esc(intro)}</p>` : ''}
-    <p>${copie ? '<b>Copié.</b> Colle-le dans un SMS ou WhatsApp.' : 'Envoie ce texte (SMS, WhatsApp).'} Sur l'autre téléphone : Menu ☰ › Importer.</p>
-    <textarea readonly id="txt-export">${esc(texte)}</textarea>
-    <div class="actions"><button class="btn plein" data-act="envoyer-export">Envoyer…</button>
-    <button class="btn second plein" data-act="copier-export">Copier à nouveau</button>
-    <button class="btn second plein" data-act="fermer">Fermer</button></div>`);
+    <p>Touche « Envoyer » et choisis WhatsApp ou SMS. Sur l'autre téléphone : Menu ☰ › Importer, puis colle le message.</p>
+    <div class="actions"><button class="btn plein" data-act="envoyer-export">Envoyer</button>
+    <button class="btn second plein" data-act="copier-export">${copie ? 'Déjà copié – copier à nouveau' : 'Copier'}</button>
+    <button class="btn second plein" data-act="fermer">Fermer</button></div>
+    <details class="voir-code"><summary>Voir le texte envoyé</summary><textarea readonly id="txt-export">${esc(texte)}</textarea></details>`);
   exportTexte = texte;
 }
 let exportTexte = '';
@@ -579,7 +580,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'saisie') { e.preventDefault(); document.querySelector('[data-act="saisie-ok"]')?.click(); }
   if (e.key === 'Enter' && e.target.id === 'init') { e.preventDefault(); document.querySelector('[data-act="commencer"]')?.click(); }
 });
-document.addEventListener('toggle', e => { if (e.target.id === 'taux') E.tauxOuvert = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.id === 'taux') E.tauxOuvert = e.target.open; if (e.target.id === 'liste-el') E.listeOuverte = e.target.open; }, true);
 document.addEventListener('change', async e => {
   if (e.target.id === 'fichier-sauv' && e.target.files[0]) {
     const txt = await e.target.files[0].text();
@@ -606,7 +607,7 @@ document.addEventListener('click', async e => {
     case 'menu': return menuPrincipal();
     case 'fermer': return fermerFeuille();
     case 'retour': return retourAccueil();
-    case 'onglet': E.onglet = v; render(); window.scrollTo(0, 0); return;
+    case 'onglet': document.querySelector('.toast')?.remove(); E.onglet = v; render(); window.scrollTo(0, 0); return;
     case 'voir-devis': if (E.onglet === 'dev') { $('#recap')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } E.onglet = 'dev'; render(); window.scrollTo(0, 0); return;
     case 'zone': return basculerZone(v);
     case 'carte': if (E.ouvertes.has(u)) E.ouvertes.delete(u); else E.ouvertes = new Set([u]); render(); defiler(`c-${u}`); return;
@@ -614,7 +615,7 @@ document.addEventListener('click', async e => {
     case 'passer-ech': changerOp(l, 'ech'); toast(`Échange : ${EL[l.el].l}${dev.pieces.some(p => p.lie === l.uid) ? ', pièce ajoutée' : ''}`); break;
     case 'cat': changerCat(v); fermerFeuille(); break;
     case 'choisir-cat': return choisirCat();
-    case 'niv': document.querySelector('.toast:not(.action)')?.remove(); l.niv = v; Object.assign(l, heuresProposees(l.el, l.op, l.niv)); break;
+    case 'niv': l.niv = v; Object.assign(l, heuresProposees(l.el, l.op, l.niv)); break;
     case 'opt': l[v] = !l[v]; break;
     case 'pas': l[b.dataset.k] = Math.max(0, Math.round((num(l[b.dataset.k]) + 0.5 * +b.dataset.d) * 100) / 100); break;
     case 'suppr-ligne': {

@@ -144,6 +144,7 @@ for (const mode of ['light', 'dark']) {
     await premierLancement(page, 'GR');
     const d = doigt(page);
     await d.tap('[data-act=nouveau]', 'Nouveau devis');
+    await d.tap('#liste-el summary', 'Choisir dans une liste');
     await d.tap('.pil[data-act=zone][data-v=pcav]', 'Pilule Pare-chocs AV');
     await d.tap('[data-act=op][data-v=ech]', 'Opération Échange');
     await capture(page, mode, 's2-pc-echange');
@@ -191,7 +192,7 @@ for (const mode of ['light', 'dark']) {
     await A.page.locator('[data-champ=rem]').fill('5');
     const totalA = await ttc(A.page);
     await A.page.locator('[data-act=exporter]').tap();
-    await A.page.locator('#txt-export').waitFor();
+    await A.page.locator('#txt-export').waitFor({ state: 'attached' });
     await capture(A.page, mode, 's3-export');
     await audit(A.page, S, mode, 'Feuille export');
     const texte = await A.page.locator('#txt-export').inputValue();
@@ -299,7 +300,7 @@ for (const mode of ['light', 'dark']) {
     await A.page.locator('[data-act=retour]').tap();
     await A.page.locator('[data-act=menu]').tap();
     await A.page.locator('[data-act=partager-reglages]').tap();
-    await A.page.locator('#txt-export').waitFor();
+    await A.page.locator('#txt-export').waitFor({ state: 'attached' });
     const texte = await A.page.locator('#txt-export').inputValue();
     const B = await contexte(mode);
     await premierLancement(B.page, 'MB');

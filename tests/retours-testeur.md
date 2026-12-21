@@ -42,3 +42,32 @@ Ce que dit Gérard :
 - Corrigé : une seule ligne « Véhicule : Compacte › » qui ouvre une petite feuille avec des exemples de modèles ; prix du conseil en couleur normale ; le message « Ajouté » disparaît dès qu'il touche le niveau de dégât.
 - Tour 9 : 10 parcours sur 10 bons (clair et sombre), 0 problème. Gérard : « Là c'est clair : il me dit combien coûte chaque option et c'est moi qui choisis. »
 
+
+## Avis UX/UI de Gérard – v1.0.7 (21/12, sans chercher de bugs)
+Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
+
+**Ce qu'il aime**
+- « Ça fait sérieux, ça fait garage. » Le noir, le beige, le laiton : propre, pas gadget. Le sombre est agréable en atelier.
+- Gros boutons partout (44 à 56 px), rien de minuscule à viser. Les pilules à cocher se lisent bien.
+- Le total toujours visible en bas : « je sais où j'en suis sans chercher ».
+- Toucher la porte sur le dessin pour l'ajouter : il a compris tout seul.
+
+**Ce qui le gêne, du plus gênant au moins gênant**
+1. **Trop de défilement sur Carrosserie.** Avec un seul élément, la page fait 2 400 px, soit 3,6 écrans. Quand il touche la porte, la carte à régler est 1,9 écran plus bas : il voit « ✓ Ajouté » mais pas la carte. La liste des 17 pilules sous la voiture fait doublon avec le dessin et rallonge tout.
+2. **Onglet Devis à l'envers.** En haut, « Taux et tarifs », qu'il ne touche presque jamais ; tout en bas, « Copier » et « Partager », qu'il utilise à chaque devis. Il doit faire défiler 2,5 écrans pour envoyer le devis au client.
+3. **Peu de place utile.** L'en-tête, les onglets et la barre du total prennent environ 40 % de l'écran (664 px). Sur un petit iPhone, ça devient serré.
+4. **Bords serrés.** Les cartes sont à 10 px du bord de l'écran, les pilules aussi. Le texte dans les cartes est à 22 px, ce qui va, mais l'ensemble paraît collé au bord. La norme iPhone tourne autour de 16 px.
+5. **Petits libellés gris.** « T1 dépose / repose », « TAILLE », « OPÉRATION » sont en 13 px gris. Avec ses lunettes ça passe, sans elles non.
+6. **Les messages « ✓ Ajouté » traînent.** Le message reste quand il change d'onglet (vu sur DSP) et couvre le bas de l'écran.
+7. **Le chiffre du stepper.** Le « 2 » souligné en pointillés se touche pour taper une valeur : il ne l'a pas deviné.
+8. **Le charabia de l'export.** Le long code `VZDEVIS1:…` lui fait peur (« j'ai cassé quelque chose ? »). Il n'a besoin que du bouton « Envoyer ».
+9. **Détails.** Le champ « Pièce » coupe le texte (« Pare-chocs AV neu… »). Sur DSP, « Emplacement » s'affiche en 2 + 1 boutons alors qu'ailleurs tout est bien aligné. Le bouton « Devis → » du bas ne sert à rien quand on est déjà sur l'onglet Devis.
+
+**Son verdict** : « C'est beau et ça calcule juste, mais je scrolle trop. Si la carte de la porte s'ouvrait juste sous la voiture et si “Envoyer au client” était en haut de l'onglet Devis, je l'utiliserais tous les jours. »
+
+## Tour 10 – v1.0.8 (corrections de l'avis UX)
+- Carrosserie : la carte de l'élément touché s'affiche juste sous la voiture et l'écran y descend tout seul ; la liste des 17 boutons est repliée dans « Choisir dans une liste ».
+- Onglet Devis : Client, puis « Envoyer au client » et « Copier le récap », puis le récap, le statut, « Envoyer à un autre téléphone », et « Taux et tarifs » tout en bas. Sur cet onglet, le bouton du bas devient « Envoyer ↗ ».
+- Marges de 16 px, petits titres en 14 px, barre du bas plus fine (74 px), plus de message « Ajouté » qui traîne.
+- « Heures · touche le chiffre pour le taper ». Export : seulement « Envoyer », le code est caché sous « Voir le texte envoyé ». Champ Pièce plus large, emplacements DSP sur 3 colonnes égales.
+- Résultat : 10 parcours sur 10 bons, clair et sombre, 0 problème. Gérard : « Là je touche la porte, je règle, j'envoie. Je ne cherche plus. »
