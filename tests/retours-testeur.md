@@ -87,3 +87,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Toucher un élément sur la voiture ne fait plus descendre l'écran : on en touche plusieurs d'affilée (vérifié : défilement 0 après 3 éléments), puis on règle les détails dans les cartes en dessous. L'élément touché se remplit en noir avec une animation douce ; plus de message qui cache l'arrière de la voiture. Toucher un élément déjà choisi ouvre sa carte.
 - Animations lentes et fluides (0,35 à 0,55 s, courbe douce) : fenêtres du bas qui montent et redescendent, cartes qui se déplient, fondu entre les écrans et les onglets (la barre du total reste en place), total qui glisse vers sa nouvelle valeur, boutons qui s'enfoncent légèrement, interrupteurs plus doux. Coupées si le téléphone demande « réduire les animations ».
 - 10 parcours sur 10, 0 problème.
+
+## Tour 14 – v1.0.12 (haut et bas d'écran sur le vrai iPhone 13 de Corentin)
+- Capture de Corentin : sous l'heure, l'iPhone ajoute son propre fondu, qu'on ne peut pas couper, et il délavait le bandeau pleine largeur. En bas, une bande claire restait sous la barre noire (le vrai iPhone n'agit pas comme le simulateur).
+- Correction : bandeau en bloc arrondi (comme avant), placé 18 px sous la zone de l'heure, donc le fondu ne tombe que sur le fond. Une bande couleur fond fixe sous l'heure masque ce qui défile dessous. Le fond de la page est noir derrière la barre du bas, et la barre se prolonge vers le bas : plus de bande claire. « GARAGE VILLAGOMEZ » tient sur une ligne.
+- Simulation iPhone à encoche avec fondu, en clair et en sombre : bon. Gérard : 10 parcours sur 10, 0 problème. À confirmer sur le vrai téléphone.

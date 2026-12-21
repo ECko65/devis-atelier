@@ -25,11 +25,13 @@
 :root[data-theme=dark]{color-scheme:dark}
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--texte);font:17px/1.45 var(--f-texte);overflow-x:hidden;
+/* Fond noir derrière la page : si l'iPhone laisse une bande sous la barre du bas, elle reste noire */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--noir)}
+body{margin:0;display:flow-root;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--texte);font:17px/1.45 var(--f-texte);overflow-x:hidden;
   padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 /* Bande sombre fixe derrière l'heure et la batterie : rien ne passe flou dessous */
-.etat{position:fixed;top:0;left:0;right:0;height:var(--haut);z-index:30;pointer-events:none}
+/* Bande couleur de fond derrière l'heure : le fondu de l'iPhone se pose dessus sans rien délaver */
+.etat{position:fixed;top:0;left:0;right:0;height:var(--haut);z-index:30;pointer-events:none;background:var(--bg)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 input,textarea{font-size:17px}
@@ -43,12 +45,12 @@ h2.titre::after{content:"";flex:1;height:1px;background:var(--bordure)}
 .grain{background-color:var(--noir);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
 /* En-tête noir */
-.entete{position:relative;overflow:hidden;color:var(--clair);margin:0;border-radius:0 0 var(--r-bloc) var(--r-bloc);padding:calc(var(--haut) + 14px) 16px 16px;display:flex;align-items:center;gap:10px;min-height:72px}
+.entete{position:relative;overflow:hidden;color:var(--clair);margin:calc(var(--haut) + 18px) 12px 0;border-radius:var(--r-bloc);padding:12px 14px 14px;display:flex;align-items:center;gap:10px;min-height:72px}
 .entete>*{position:relative}
 .entete .filigrane{position:absolute;width:190px;right:-40px;top:-56px;color:#fff;opacity:.06;pointer-events:none}
 .entete .logo{width:38px;height:38px;flex:none}
 .entete .txt{flex:1;line-height:1.15}
-.entete small{display:block;font:13px var(--f-id);letter-spacing:2px;color:var(--laiton-clair);text-transform:uppercase}
+.entete small{display:block;font:13px var(--f-id);letter-spacing:1.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--laiton-clair);text-transform:uppercase}
 .entete b{display:block;font:700 20px var(--f-titre);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .entete .ico{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid #5A5A5E;background:transparent;color:var(--clair);display:grid;place-items:center;font-size:22px;line-height:1;padding:0}
 .entete .ico svg{width:24px;height:24px;display:block}
@@ -290,3 +292,4 @@ details.repli .dedans{animation:deplie .45s var(--doux)}
 .barre{view-transition-name:barre}
 .onglets{view-transition-name:onglets}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:var(--doux)}
+.barre::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:var(--noir)}
