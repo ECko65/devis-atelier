@@ -71,3 +71,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Marges de 16 px, petits titres en 14 px, barre du bas plus fine (74 px), plus de message « Ajouté » qui traîne.
 - « Heures · touche le chiffre pour le taper ». Export : seulement « Envoyer », le code est caché sous « Voir le texte envoyé ». Champ Pièce plus large, emplacements DSP sur 3 colonnes égales.
 - Résultat : 10 parcours sur 10 bons, clair et sombre, 0 problème. Gérard : « Là je touche la porte, je règle, j'envoie. Je ne cherche plus. »
+
+## Tour 11 – v1.0.9 (accueil et haut d'écran, demandé par Corentin)
+- Sur son iPhone, l'en-tête collait sous l'heure et se mélangeait au fondu de la barre d'état : 10 px d'air en plus sous la zone de l'heure.
+- Accueil : 4 cases Brouillons / Envoyés / Acceptés / Refusés (touchables pour filtrer la liste, retouchables pour tout revoir), puis « En décembre : N devis · X € acceptés ». Sans aucun devis : un guide « Ton premier devis » en 4 étapes.
+- Gérard : « Je vois tout de suite ce qui reste à envoyer. » 10 parcours sur 10, 0 problème. Non testé : le rendu réel sous l'encoche de l'iPhone (l'émulateur n'a pas de zone d'encoche).

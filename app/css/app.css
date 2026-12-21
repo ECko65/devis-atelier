@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--texte);font:17px/1.45 var(--f-texte);overflow-x:hidden;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  padding:calc(env(safe-area-inset-top) + 10px) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 input,textarea{font-size:17px}
@@ -228,3 +228,24 @@ details.repli .dedans{padding:0 12px 14px}
 .voir-code{margin-top:14px}
 .voir-code summary{color:var(--texte-2);font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .voir-code textarea{margin-top:6px}
+
+/* v1.0.9 : accueil */
+.bord{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.tuile{background:var(--surface);border:1px solid var(--bordure);border-radius:var(--r-carte);min-height:72px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--texte)}
+.tuile b{font:700 26px var(--f-titre);line-height:1;font-variant-numeric:tabular-nums}
+.tuile span{font:500 14px var(--f-texte);color:var(--texte-2)}
+.tuile.accepte b{color:var(--laiton-texte)}
+.tuile.refuse b{color:var(--alerte-txt)}
+.tuile[aria-pressed=true]{background:var(--choix-bg);border-color:var(--choix-bg)}
+.tuile[aria-pressed=true] b,.tuile[aria-pressed=true] span{color:var(--choix-txt)}
+.mois{margin:8px 4px 4px;color:var(--texte-2);font-size:15px}
+.mois b{color:var(--texte);font-weight:600}
+.lien{border:0;background:none;padding:0 2px;min-height:44px;font:inherit;color:var(--laiton-texte);text-decoration:underline;text-underline-offset:3px}
+.premier{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--bordure);border-radius:var(--r-bloc);padding:20px 20px 18px;margin:16px 0}
+.premier>*{position:relative}
+.premier .filigrane{position:absolute;width:240px;right:-70px;bottom:-80px;opacity:.06;pointer-events:none;fill:var(--texte);color:var(--texte)}
+.premier .filigrane *{fill:var(--texte);stroke:var(--texte)}
+.premier h2{font:700 20px var(--f-titre);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px;color:var(--laiton-texte)}
+.premier ol{margin:0 0 12px;padding-left:22px;font-size:17px;line-height:1.7}
+.premier p{margin:0;color:var(--texte-2);font-size:15px}
+.tuile.zero b{color:var(--texte-2);opacity:.6}

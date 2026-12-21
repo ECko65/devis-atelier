@@ -19,7 +19,7 @@ let cfg = null;          // taux et tarifs de l'appareil
 let appareil = null;     // { init, compteurs: {annee: n} }
 let liste = [];          // tous les devis
 let dev = null;          // devis ouvert
-const E = { ecran: 'accueil', onglet: 'car', ouvertes: new Set(), recherche: '' };
+const E = { ecran: 'accueil', onglet: 'car', ouvertes: new Set(), recherche: '', filtre: '' };
 
 function nouveauDevisVide() {
   const an = new Date().getFullYear();
@@ -148,6 +148,7 @@ function vBienvenue() {
 function vAccueil() {
   const q = E.recherche.trim().toLowerCase();
   const tri = [...liste].sort((a, b) => (b.modif || 0) - (a.modif || 0))
+    .filter(d => !E.filtre || (d.statut || 'brouillon') === E.filtre)
     .filter(d => !q || [d.cli, d.imm, d.veh, d.num].join(' ').toLowerCase().replace(/[\s-]/g, '').includes(q.replace(/[\s-]/g, '')));
   const items = tri.map(d => {
     const c = calcul(normaliser(clone(d)));
@@ -160,11 +161,28 @@ function vAccueil() {
   }).join('');
   return entete('Garage Villagomez', 'Mes devis', `<span class="logo">${LOGO}</span>`,
     `<button class="ico" data-act="menu" aria-label="Menu">☰</button>`) + `<main>
+    ${liste.length ? tableauBord() : accueilVide()}
     ${liste.length ? `<label class="recherche"><span aria-hidden="true">⌕</span><input id="recherche" type="search" placeholder="Chercher client ou immat" value="${esc(E.recherche)}" autocomplete="off"></label>` : ''}
-    ${items || (liste.length ? '<p class="vide">Aucun devis ne correspond.</p>' : '<p class="vide">Aucun devis pour l\'instant.<br>Touche « Nouveau devis » en bas.</p>')}
+    ${items || (liste.length ? `<p class="vide">Aucun devis ${E.filtre ? 'dans « ' + STATUTS[E.filtre] + ' »' : 'ne correspond'}.</p>` : '')}
   </main>
   <div class="barre grain"><div class="tot"><small>${liste.length} devis</small><span class="ht">sur ce téléphone</span></div>
     <button class="btn-beige" data-act="nouveau">Nouveau devis <i>+</i></button></div>`;
+}
+// Haut de l'accueil : compteurs par statut (touchables pour filtrer) et chiffres du mois
+function tableauBord() {
+  const n = k => liste.filter(d => (d.statut || 'brouillon') === k).length;
+  const now = new Date(), mois = d => { const x = new Date(d.cree || d.modif || 0); return x.getMonth() === now.getMonth() && x.getFullYear() === now.getFullYear(); };
+  const duMois = liste.filter(mois);
+  const accepte = duMois.filter(d => d.statut === 'accepte').reduce((s, d) => s + calcul(normaliser(clone(d))).ttc, 0);
+  const nomMois = now.toLocaleDateString('fr-FR', { month: 'long' });
+  return `<div class="bord">${Object.entries(STATUTS).map(([k, l]) => `<button class="tuile ${k}${n(k) ? '' : ' zero'}" data-act="filtre" data-v="${k}" aria-pressed="${E.filtre === k}"><b>${n(k)}</b><span>${l}${n(k) > 1 ? 's' : ''}</span></button>`).join('')}</div>
+    <p class="mois">En ${nomMois} : <b>${duMois.length} devis</b>${accepte ? ` · <b>${eur(accepte)}</b> acceptés` : ''}${E.filtre ? ` · <button class="lien" data-act="filtre" data-v="">voir tout</button>` : ''}</p>`;
+}
+function accueilVide() {
+  return `<div class="premier">
+    <h2>Ton premier devis</h2>
+    <ol><li><b>Nouveau devis</b>, en bas</li><li>Touche les <b>éléments abîmés</b> sur la voiture</li><li>Règle l'opération et le dégât</li><li><b>Envoyer au client</b>, dans l'onglet Devis</li></ol>
+    <p>Pense à mettre tes taux une fois : onglet Devis › Réglages. Ou reçois ceux d'un autre téléphone : Menu ☰ › Importer.</p></div>`;
 }
 function resumeDevis(d) {
   const p = [];
@@ -602,6 +620,7 @@ document.addEventListener('click', async e => {
       E.ecran = 'accueil'; render(); return;
     }
     case 'nouveau': return nouveauDevis();
+    case 'filtre': E.filtre = E.filtre === v ? '' : v; render(); return;
     case 'ouvrir': fermerFeuille(); return ouvrirDevis(b.dataset.id);
     case 'item-menu': return menuItem(b.dataset.id);
     case 'menu': return menuPrincipal();
