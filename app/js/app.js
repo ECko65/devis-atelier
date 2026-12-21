@@ -1,8 +1,8 @@
 // App Devis – interface. Rendu par chaînes HTML + délégation d'événements.
-import { DEFAUTS, DOS_LIB, ELEMENTS, EL, OPS, OPS_COURT, NIV, TAILLES, TAILLES_DIM, EMPL, STATUTS } from './donnees.js';
-import { calcul, num, eur, heures, heuresProposees, dosageLigne, montantLigne } from './calcul.js';
+import { DEFAUTS, DOS_LIB, ELEMENTS, EL, OPS, OPS_COURT, NIV, TAILLES, TAILLES_DIM, EMPL, STATUTS, CATS, CATS_COURT, PIECES_LIB } from './donnees.js';
+import { calcul, num, eur, heures, heuresProposees, dosageLigne, montantLigne, prixPiece, comparerEchange } from './calcul.js';
 import * as db from './stockage.js';
-import { encoder, decoder, P_DEVIS, P_SAUV } from './echange.js';
+import { encoder, decoder, P_DEVIS, P_SAUV, P_REGL } from './echange.js';
 import { silhouetteSVG } from './silhouette.js';
 
 const VERSION = self.APP_VERSION || '?';
@@ -28,13 +28,14 @@ function nouveauDevisVide() {
   db.ecrireReglage('appareil', appareil);
   return {
     id: uid(), num: `${an}-${String(n).padStart(3, '0')}-${appareil.init}`, cree: Date.now(), modif: Date.now(),
-    statut: 'brouillon', cli: '', tel: '', veh: '', imm: '', rem: 0,
+    statut: 'brouillon', cli: '', tel: '', veh: '', imm: '', rem: 0, cat: appareil.cat || 'comp',
     lines: [], pieces: [], fon: {}, bos: [], dr: 0, ok: { pe: true, pli: true, acc: true }, taux: clone(cfg),
   };
 }
 function normaliser(d) {
   const b = { statut: 'brouillon', cli: '', tel: '', veh: '', imm: '', rem: 0, lines: [], pieces: [], fon: {}, bos: [], dr: 0, ok: { pe: true, pli: true, acc: true } };
   d = Object.assign(b, d);
+  if (!CATS[d.cat]) d.cat = 'comp';
   d.taux = fusionTaux(d.taux || cfg);
   d.lines.forEach(l => { if (!l.uid) l.uid = uid(); });
   d.bos.forEach(x => { if (!x.uid) x.uid = uid(); });
@@ -45,6 +46,13 @@ function fusionTaux(t) {
   r.dsp = Object.assign({}, DEFAUTS.dsp, (t && t.dsp) || {});
   r.dos = Object.assign(clone(DEFAUTS.dos), (t && t.dos) || {});
   if (!Array.isArray(r.forf)) r.forf = clone(DEFAUTS.forf);
+  // Prix des pièces : une valeur vide ou 0 reprend la valeur de référence de l'appli
+  r.prix = {};
+  for (const k in DEFAUTS.prix) {
+    r.prix[k] = {};
+    for (const c in CATS) { const v = num(t?.prix?.[k]?.[c]); r.prix[k][c] = v > 0 ? v : DEFAUTS.prix[k][c]; }
+  }
+  if (!(num(r.seuil) > 0)) r.seuil = DEFAUTS.seuil;
   return r;
 }
 
@@ -185,7 +193,8 @@ const stepper = (act, k, val, ref, unite = 'h') => `<span class="stepper">
 
 function vCarrosserie(c) {
   const choisis = new Set(dev.lines.map(l => l.el));
-  let h = `<div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis)}</div>
+  let h = `<button class="inter carte-cat" data-act="choisir-cat"><span class="t">Véhicule : <b>${CATS[dev.cat]}</b><small>Sert au prix moyen des pièces</small></span><span aria-hidden="true" style="font-size:22px">›</span></button>
+  <div class="silhouette"><p class="aide">Touche les éléments abîmés.</p>${silhouetteSVG(choisis)}</div>
   <div class="pilules" style="margin-bottom:6px">${ELEMENTS.map(e => pil('zone', e.id, choisis.has(e.id), esc(e.court))).join('')}</div>`;
   h += `<h2 class="titre">Éléments (${dev.lines.length})</h2>`;
   if (!dev.lines.length) h += `<p class="note">Aucun élément. Touche une zone de la voiture ou une pilule ci-dessus.</p>`;
@@ -204,7 +213,8 @@ function carteLigne(l) {
   const el = EL[l.el] || { l: l.el };
   const ouverte = E.ouvertes.has(l.uid);
   const ref = `data-u="${l.uid}"`;
-  const resume = `${OPS_COURT[l.op]}${l.op === 'rep' ? ' · ' + NIV[l.niv].toLowerCase() : ''} · ${heures(num(l.t1) + num(l.t2) + num(l.p))}`;
+  const cmp = comparerEchange(l, dev.taux, dev.cat);
+  const resume = `${OPS_COURT[l.op]}${l.op === 'rep' ? ' · ' + NIV[l.niv].toLowerCase() : ''} · ${heures(num(l.t1) + num(l.t2) + num(l.p))}${cmp?.conseil ? ' · ⚠ échange conseillé' : ''}`;
   let h = `<div class="carte" id="c-${l.uid}"><div class="carte-tete">
     <button class="nom" data-act="carte" ${ref} aria-expanded="${ouverte}">${esc(el.l)}<span>${esc(resume)} ${ouverte ? '▴' : '▾'}</span></button>
     <span class="prix" data-mt="${l.uid}">${eur(l.mt)}</span>
@@ -213,6 +223,9 @@ function carteLigne(l) {
   const OPS_PIL = { rep: 'Réparation<small>+ peinture</small>', ech: 'Échange<small>+ peinture</small>', pei: 'Peinture<small>seule</small>' };
   h += `<span class="lib">Opération</span><div class="pilules egal">${Object.entries(OPS_PIL).map(([k, t]) => pil('op', k, l.op === k, t, ref)).join('')}</div>`;
   if (l.op === 'rep') h += `<span class="lib">Dégât</span><div class="pilules egal">${Object.entries(NIV).map(([k, t]) => pil('niv', k, l.niv === k, t, ref)).join('')}</div>`;
+  if (cmp) h += cmp.conseil
+    ? `<div class="alerte conseil" role="status"><b>⚠ Échange conseillé</b> : réparer prendra plus de temps pour un prix proche.<br>Réparer : <b>${eur(cmp.rep)}</b> · Changer : <b>${eur(cmp.ech)}</b> (pièce ${eur(cmp.piece)} comprise, prix moyen ${CATS[dev.cat].toLowerCase()}).<button class="btn" data-act="passer-ech" ${ref}>Passer en échange</button></div>`
+    : `<p class="note comparer">Pour comparer : changer coûterait ${eur(cmp.ech)} (pièce ${eur(cmp.piece)} comprise, prix moyen ${CATS[dev.cat].toLowerCase()}).</p>`;
   h += `<span class="lib">Heures</span>
     <div class="pas"><span class="nomh">T1<small>dépose / repose</small></span>${stepper('pas', 't1', l.t1, ref)}</div>
     <div class="pas"><span class="nomh">T2<small>tôlerie</small></span>${stepper('pas', 't2', l.t2, ref)}</div>
@@ -259,7 +272,11 @@ function vOngletDevis(c) {
     <span class="lib">DSP : majorations et dégressif (%)</span><div class="grille2">${ch('dsp.bord', 'Bord / renfort +', t.dsp.bord)}${ch('dsp.ligne', 'Ligne caract. +', t.dsp.ligne)}${ch('dsp.alu', 'Aluminium +', t.dsp.alu)}${ch('dsp.d2', 'Dès 2 bosses −', t.dsp.d2)}${ch('dsp.d5', 'Dès 5 bosses −', t.dsp.d5)}</div>
     <span class="lib">Dosages peinture (g)</span><table class="tab-dos"><tr><th>Élément</th><th>Apprêt</th><th>Base</th><th>Vernis</th></tr>
     ${Object.keys(DOS_LIB).map(k => `<tr><td>${DOS_LIB[k]}</td>${[0, 1, 2].map(j => `<td><input data-taux="dos.${k}.${j}" inputmode="numeric" value="${esc(t.dos[k][j])}" aria-label="${DOS_LIB[k]} ${['apprêt', 'base', 'vernis'][j]}"></td>`).join('')}</tr>`).join('')}</table>
-    <div class="actions"><button class="btn second plein" data-act="taux-defaut">Valeurs par défaut</button></div>
+    <span class="lib">Prix moyens des pièces (€ HT, pièce nue)</span><table class="tab-dos tab-prix"><tr><th>Pièce</th>${Object.values(CATS_COURT).map(c => `<th>${c}</th>`).join('')}</tr>
+    ${Object.keys(PIECES_LIB).map(k => `<tr><td>${PIECES_LIB[k]}</td>${Object.keys(CATS).map(c => `<td><input data-taux="prix.${k}.${c}" inputmode="numeric" value="${num(t.prix[k][c]) || ''}" placeholder="–" aria-label="${PIECES_LIB[k]} ${CATS[c]}"></td>`).join('')}</tr>`).join('')}</table>
+    <div style="margin-top:10px">${ch('seuil', 'Conseil d\'échange dès (% du prix de l\'échange)', t.seuil)}</div>
+    <div class="actions"><button class="btn second plein" data-act="partager-reglages">Partager ces réglages</button>
+    <button class="btn second plein" data-act="taux-defaut">Valeurs par défaut</button></div>
     <p class="note">Ces taux sont enregistrés sur ce téléphone et servent aux nouveaux devis.</p></div></details>`;
   h += `<h2 class="titre">Client</h2><div class="carte pile">
     <label class="champ"><span>Nom</span><input data-champ="cli" value="${esc(dev.cli)}" autocomplete="off" autocapitalize="words"></label>
@@ -348,11 +365,30 @@ function ajouterLigne(elId) {
   dev.lines.push(l); E.ouvertes = new Set([l.uid]);
   return l;
 }
+// Changer d'opération : en échange, la pièce (prix moyen) s'ajoute ; en quittant l'échange, elle part.
+function changerOp(l, op) {
+  l.op = op; if (!l.niv) l.niv = 'moyen';
+  Object.assign(l, heuresProposees(l.el, l.op, l.niv));
+  if (op === 'ech') {
+    const prix = prixPiece(l.el, dev.taux, dev.cat);
+    if (prix && !dev.pieces.some(p => p.lie === l.uid)) dev.pieces.push({ lib: EL[l.el].l, prix: String(prix), lie: l.uid });
+  } else dev.pieces = dev.pieces.filter(p => p.lie !== l.uid);
+}
+// Changer de catégorie : les pièces ajoutées automatiquement suivent le prix moyen, sauf si on l'a corrigé.
+function changerCat(cat) {
+  const avant = dev.cat; dev.cat = cat;
+  appareil.cat = cat; db.ecrireReglage('appareil', appareil);
+  dev.pieces.forEach(p => {
+    const l = p.lie && dev.lines.find(x => x.uid === p.lie); if (!l) return;
+    if (num(p.prix) === prixPiece(l.el, dev.taux, avant)) { const n = prixPiece(l.el, dev.taux, cat); if (n) p.prix = String(n); }
+  });
+}
 function basculerZone(elId) {
   const l = dev.lines.find(x => x.el === elId);
   if (l) { E.ouvertes = new Set([l.uid]); render(); defiler(`c-${l.uid}`); return; }
   const n = ajouterLigne(elId); sauver(); render();
   toast(`✓ Ajouté : ${EL[elId].l}`);
+  return n;
 }
 function defiler(id) { requestAnimationFrame(() => { const el = document.getElementById(id); if (el) { const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 110) window.scrollTo({ top: scrollY + r.top - 70, behavior: 'smooth' }); } }); }
 
@@ -376,6 +412,11 @@ function saisirValeur(titre, valeur, fn) {
 }
 let saisieFn = null;
 
+const CATS_EX = { cit: 'C3, Clio, 208…', comp: '308, Mégane, Golf…', fam: '3008, Scénic, Tiguan…', util: 'Kangoo, Partner, Trafic…' };
+function choisirCat() {
+  feuille(`<h3>Type de véhicule</h3><div class="pilules egal deux">${Object.entries(CATS).map(([k, t]) => pil('cat', k, dev.cat === k, `${t}<small>${CATS_EX[k]}</small>`)).join('')}</div>
+  <div class="actions"><button class="btn second plein" data-act="fermer">Fermer</button></div>`);
+}
 function choisirElementBosse(i) {
   const b = dev.bos[i];
   feuille(`<h3>Élément concerné</h3><div class="pilules">${pil('b-el-choix', '', !b.el, 'Aucun', `data-i="${i}"`)}${ELEMENTS.map(e => pil('b-el-choix', e.id, b.el === e.id, esc(e.court), `data-i="${i}"`)).join('')}</div>
@@ -384,7 +425,8 @@ function choisirElementBosse(i) {
 
 function menuPrincipal() {
   feuille(`<h3>Menu</h3><div class="menu-liste">
-    <button data-act="importer">Importer un devis</button>
+    <button data-act="importer">Importer un devis ou des réglages</button>
+    <button data-act="partager-reglages">Partager mes réglages</button>
     <button data-act="sauvegarde">Sauvegarde complète</button>
     <button data-act="initiales">Mes initiales (${esc(appareil.init)})</button>
     <button data-act="apropos">À propos</button></div>
@@ -402,11 +444,17 @@ function menuItem(id) {
 
 // ----- Export / import -----
 async function exporterDevis(d) {
-  const brut = clone(d); brut.lines.forEach(l => delete l.uid); brut.bos.forEach(b => delete b.uid);
-  const texte = await encoder(P_DEVIS, brut);
+  const brut = clone(d); brut.bos.forEach(b => delete b.uid); // les uid de lignes restent : ils relient les pièces auto
+  feuilleEnvoi(`Exporter ${d.num}`, await encoder(P_DEVIS, brut));
+}
+async function partagerReglages() {
+  feuilleEnvoi('Partager mes réglages', await encoder(P_REGL, { v: 1, date: new Date().toISOString(), taux: cfg }),
+    'Taux, forfaits, DSP, dosages et prix des pièces. Sur l\'autre téléphone, ils remplaceront les siens.');
+}
+async function feuilleEnvoi(titre, texte, intro = '') {
   const copie = await copier(texte);
-  feuille(`<h3>Exporter ${esc(d.num)}</h3>
-    <p>${copie ? '<b>Copié.</b> Colle-le dans un SMS ou WhatsApp.' : 'Envoie ce texte (SMS, WhatsApp).'} Sur l'autre téléphone : Menu ☰ › Importer un devis.</p>
+  feuille(`<h3>${esc(titre)}</h3>${intro ? `<p>${esc(intro)}</p>` : ''}
+    <p>${copie ? '<b>Copié.</b> Colle-le dans un SMS ou WhatsApp.' : 'Envoie ce texte (SMS, WhatsApp).'} Sur l'autre téléphone : Menu ☰ › Importer.</p>
     <textarea readonly id="txt-export">${esc(texte)}</textarea>
     <div class="actions"><button class="btn plein" data-act="envoyer-export">Envoyer…</button>
     <button class="btn second plein" data-act="copier-export">Copier à nouveau</button>
@@ -415,7 +463,7 @@ async function exporterDevis(d) {
 }
 let exportTexte = '';
 
-function feuilleImport(titre = 'Importer un devis', aide = 'Colle ici le texte reçu (il commence par VZDEVIS1:).') {
+function feuilleImport(titre = 'Importer', aide = 'Colle ici le texte reçu (un devis commence par VZDEVIS1:, des réglages par VZREGL1:).') {
   feuille(`<h3>${titre}</h3><p>${aide}</p><textarea id="txt-import" placeholder="VZDEVIS1:…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     <div class="actions">${navigator.clipboard?.readText ? '<button class="btn second plein" data-act="coller">Coller</button>' : ''}
     <button class="btn plein" data-act="lire-import">Lire</button>
@@ -427,6 +475,7 @@ async function lireImport(texte) {
   try {
     const r = await decoder(texte);
     if (r.type === 'sauvegarde') return apercuSauvegarde(r.donnees);
+    if (r.type === 'reglages') return apercuReglages(r.donnees);
     const d = normaliser(r.donnees); if (!d.id || !d.num) throw new Error('Devis incomplet.');
     importEnCours = d;
     const c = calcul(d), existe = liste.find(x => x.num === d.num || x.id === d.id);
@@ -445,6 +494,22 @@ async function validerImport(mode) {
   d.modif = Date.now(); d.importe = true;
   await db.ecrireDevis(d); liste.push(d); fermerFeuille();
   toast('Devis ajouté.'); dev = null; await ouvrirDevis(d.id);
+}
+
+let reglagesEnCours = null;
+function apercuReglages(r) {
+  if (!r || !r.taux) { toast('Réglages illisibles.'); return; }
+  const t = fusionTaux(r.taux); reglagesEnCours = t;
+  const nbPrix = Object.values(t.prix).reduce((s, o) => s + Object.values(o).filter(v => num(v) > 0).length, 0);
+  feuille(`<h3>Réglages reçus</h3><p>Envoyés le ${esc(new Date(r.date).toLocaleString('fr-FR'))}.</p>
+    <div class="recap">${rl('T1 dépose', eur(num(t.t1)) + '/h')}${rl('T2 tôlerie', eur(num(t.t2)) + '/h')}${rl('Peinture', eur(num(t.pt)) + '/h')}${rl('Ingrédients', eur(num(t.ing)) + '/h')}${rl('Prix de pièces', `${nbPrix} sur ${Object.keys(PIECES_LIB).length * Object.keys(CATS).length}`)}</div>
+    <p><b>Ils remplaceront tous les taux, tarifs et prix de ce téléphone.</b> Les devis déjà faits gardent leurs propres taux.</p>
+    <div class="actions"><button class="btn plein" data-act="reglages-ok">Remplacer mes réglages</button><button class="btn second plein" data-act="fermer">Annuler</button></div>`);
+}
+async function appliquerReglages() {
+  const t = reglagesEnCours; if (!t) return; reglagesEnCours = null;
+  cfg = t; await db.ecrireReglage('taux', cfg);
+  fermerFeuille(); render(); toast('Réglages remplacés.');
 }
 
 async function feuilleSauvegarde() {
@@ -486,6 +551,7 @@ function ecrireTaux(chemin, v) {
   if (p[0] === 'forf') t.forf[+p[1]][p[2]] = p[2] === 'p' ? num(v) : v;
   else if (p[0] === 'dsp') t.dsp[p[1]] = num(v);
   else if (p[0] === 'dos') t.dos[p[1]][+p[2]] = num(v);
+  else if (p[0] === 'prix') t.prix[p[1]][p[2]] = num(v);
   else t[p[0]] = num(v);
   // Le devis ouvert prend tous les taux du téléphone (cohérent avec ce qui est affiché)
   const dejaAligne = JSON.stringify(dev.taux) === JSON.stringify(cfg);
@@ -544,13 +610,18 @@ document.addEventListener('click', async e => {
     case 'voir-devis': if (E.onglet === 'dev') { $('#recap')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } E.onglet = 'dev'; render(); window.scrollTo(0, 0); return;
     case 'zone': return basculerZone(v);
     case 'carte': if (E.ouvertes.has(u)) E.ouvertes.delete(u); else E.ouvertes = new Set([u]); render(); defiler(`c-${u}`); return;
-    case 'op': l.op = v; if (!l.niv) l.niv = 'moyen'; Object.assign(l, heuresProposees(l.el, l.op, l.niv)); break;
-    case 'niv': l.niv = v; Object.assign(l, heuresProposees(l.el, l.op, l.niv)); break;
+    case 'op': changerOp(l, v); break;
+    case 'passer-ech': changerOp(l, 'ech'); toast(`Échange : ${EL[l.el].l}${dev.pieces.some(p => p.lie === l.uid) ? ', pièce ajoutée' : ''}`); break;
+    case 'cat': changerCat(v); fermerFeuille(); break;
+    case 'choisir-cat': return choisirCat();
+    case 'niv': document.querySelector('.toast:not(.action)')?.remove(); l.niv = v; Object.assign(l, heuresProposees(l.el, l.op, l.niv)); break;
     case 'opt': l[v] = !l[v]; break;
     case 'pas': l[b.dataset.k] = Math.max(0, Math.round((num(l[b.dataset.k]) + 0.5 * +b.dataset.d) * 100) / 100); break;
     case 'suppr-ligne': {
-      const idx = dev.lines.indexOf(l); dev.lines.splice(idx, 1); sauver(); render();
-      toast(`Retiré : ${EL[l.el]?.l}`, { label: 'Annuler', fn: () => { dev.lines.splice(idx, 0, l); E.ouvertes = new Set([l.uid]); sauver(); render(); } });
+      const idx = dev.lines.indexOf(l); dev.lines.splice(idx, 1);
+      const liees = dev.pieces.filter(p => p.lie === l.uid); dev.pieces = dev.pieces.filter(p => p.lie !== l.uid);
+      sauver(); render();
+      toast(`Retiré : ${EL[l.el]?.l}`, { label: 'Annuler', fn: () => { dev.lines.splice(idx, 0, l); dev.pieces.push(...liees); E.ouvertes = new Set([l.uid]); sauver(); render(); } });
       return;
     }
     case 'toast-action': { const t = b.closest('.toast'); const fn = t?._action; t?.remove(); fn && fn(); return; }
@@ -591,6 +662,8 @@ document.addEventListener('click', async e => {
     case 'copier-export': toast((await copier(exportTexte)) ? 'Copié.' : 'Copie impossible : sélectionne le texte.'); return;
     case 'envoyer-export': { const r = await partager('Devis', exportTexte); if (r === 'copie') toast('Copié : colle-le dans ton message.'); return; }
     case 'importer': return feuilleImport();
+    case 'partager-reglages': return partagerReglages();
+    case 'reglages-ok': return appliquerReglages();
     case 'coller': { try { $('#txt-import').value = await navigator.clipboard.readText(); } catch (x) { toast('Appuie longuement dans la zone puis « Coller ».'); } return; }
     case 'lire-import': return lireImport($('#txt-import').value);
     case 'import-ajouter': return validerImport('ajouter');

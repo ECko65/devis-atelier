@@ -25,3 +25,7 @@
 2. **Pièces et remise** : élément échange + pièce (pare-chocs neuf) + forfaits + remise 10 %, saisie du client.
 3. **Export / import** : exporter un devis sur le téléphone A, l'importer sur le téléphone B, comparer le total au centime ; réimporter (doublon).
 4. **Hors ligne** : ouvrir l'appli en mode avion, créer un devis, fermer, rouvrir : tout est là.
+
+### Scénario 5 – Réparer ou changer, puis partager les réglages (ajouté en v1.0.7)
+Gérard met son taux T1 et le prix moyen d'une porte AV de citadine, choisit « Citadine », touche la porte AVD et met « Lourd ». L'appli doit conseiller l'échange en laissant le choix ; « Passer en échange » ajoute la pièce à son prix moyen. Il partage ensuite ses réglages vers un deuxième téléphone, qui doit retrouver les mêmes taux et prix après « Remplacer mes réglages ».
+

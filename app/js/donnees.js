@@ -8,6 +8,10 @@ export const DEFAUTS = {
     { id: 'rec', l: 'Recyclage des déchets', p: 5 },
     { id: 'geo', l: 'Contrôle géométrie', p: 90 },
   ],
+  // Prix moyens des pièces neuves nues (€ HT) par catégorie de véhicule. 0 = inconnu.
+  // À remplir avec donnees/prix-pieces.md (préparé par Claude claude.ai).
+  prix: {},
+  seuil: 80, // conseil d'échange quand la réparation atteint ce % du coût de l'échange
   dsp: { s: 40, m: 60, l: 90, xl: 130, bord: 30, ligne: 50, alu: 25, d2: 10, d5: 20 },
   // Dosages peinture (g de produit prêt à l'emploi) : [apprêt, base, vernis] – donnees/dosages-peinture.md
   dos: {
@@ -16,6 +20,17 @@ export const DEFAUTS = {
   },
 };
 
+// Catégories de véhicules (provisoires, à valider dans donnees/prix-pieces.md)
+export const CATS = { cit: 'Citadine', comp: 'Compacte', fam: 'Familiale / SUV', util: 'Utilitaire' };
+export const CATS_COURT = { cit: 'Citad.', comp: 'Comp.', fam: 'Fam.', util: 'Util.' };
+
+// Pièces à prix de référence (G et D au même prix)
+export const PIECES_LIB = {
+  pcav: 'Pare-chocs AV', capot: 'Capot', aileav: 'Aile AV', retro: 'Rétro', porteav: 'Porte AV', portear: 'Porte AR',
+  bdc: 'Bas de caisse', pavillon: 'Pavillon', ailear: 'Aile AR', hayon: 'Hayon / coffre', pcar: 'Pare-chocs AR',
+};
+for (const k in PIECES_LIB) DEFAUTS.prix[k] = Object.fromEntries(Object.keys(CATS).map(c => [c, 0]));
+
 export const DOS_LIB = {
   aileav: 'Aile AV', porte: 'Porte', ailear: 'Aile AR', capot: 'Capot', hayon: 'Hayon / coffre',
   pavillon: 'Pavillon', pc: 'Pare-chocs', bdc: 'Bas de caisse', retro: 'Coque de rétro',
@@ -23,23 +38,23 @@ export const DOS_LIB = {
 
 // Éléments : id, libellé, catégorie d'heures (tableau PRE), clé de dosage, libellé court (pilule)
 export const ELEMENTS = [
-  { id: 'pcav', l: 'Pare-chocs AV', c: 'P', d: 'pc', court: 'Pare-chocs AV' },
-  { id: 'capot', l: 'Capot', c: 'L', d: 'capot', court: 'Capot' },
-  { id: 'aileavg', l: 'Aile AVG', c: 'S', d: 'aileav', court: 'Aile AVG' },
-  { id: 'aileavd', l: 'Aile AVD', c: 'S', d: 'aileav', court: 'Aile AVD' },
-  { id: 'retrog', l: 'Rétro G', c: 'R', d: 'retro', court: 'Rétro G' },
-  { id: 'retrod', l: 'Rétro D', c: 'R', d: 'retro', court: 'Rétro D' },
-  { id: 'porteavg', l: 'Porte AVG', c: 'L', d: 'porte', court: 'Porte AVG' },
-  { id: 'porteavd', l: 'Porte AVD', c: 'L', d: 'porte', court: 'Porte AVD' },
-  { id: 'portearg', l: 'Porte ARG', c: 'L', d: 'porte', court: 'Porte ARG' },
-  { id: 'porteard', l: 'Porte ARD', c: 'L', d: 'porte', court: 'Porte ARD' },
-  { id: 'bdcg', l: 'Bas de caisse G', c: 'M', d: 'bdc', court: 'Bas de caisse G' },
-  { id: 'bdcd', l: 'Bas de caisse D', c: 'M', d: 'bdc', court: 'Bas de caisse D' },
-  { id: 'pavillon', l: 'Pavillon', c: 'X', d: 'pavillon', court: 'Pavillon' },
-  { id: 'ailearg', l: 'Aile ARG', c: 'L', d: 'ailear', court: 'Aile ARG' },
-  { id: 'aileard', l: 'Aile ARD', c: 'L', d: 'ailear', court: 'Aile ARD' },
-  { id: 'hayon', l: 'Hayon / coffre', c: 'L', d: 'hayon', court: 'Hayon / coffre' },
-  { id: 'pcar', l: 'Pare-chocs AR', c: 'P', d: 'pc', court: 'Pare-chocs AR' },
+  { id: 'pcav', l: 'Pare-chocs AV', c: 'P', d: 'pc', p: 'pcav', court: 'Pare-chocs AV' },
+  { id: 'capot', l: 'Capot', c: 'L', d: 'capot', p: 'capot', court: 'Capot' },
+  { id: 'aileavg', l: 'Aile AVG', c: 'S', d: 'aileav', p: 'aileav', court: 'Aile AVG' },
+  { id: 'aileavd', l: 'Aile AVD', c: 'S', d: 'aileav', p: 'aileav', court: 'Aile AVD' },
+  { id: 'retrog', l: 'Rétro G', c: 'R', d: 'retro', p: 'retro', court: 'Rétro G' },
+  { id: 'retrod', l: 'Rétro D', c: 'R', d: 'retro', p: 'retro', court: 'Rétro D' },
+  { id: 'porteavg', l: 'Porte AVG', c: 'L', d: 'porte', p: 'porteav', court: 'Porte AVG' },
+  { id: 'porteavd', l: 'Porte AVD', c: 'L', d: 'porte', p: 'porteav', court: 'Porte AVD' },
+  { id: 'portearg', l: 'Porte ARG', c: 'L', d: 'porte', p: 'portear', court: 'Porte ARG' },
+  { id: 'porteard', l: 'Porte ARD', c: 'L', d: 'porte', p: 'portear', court: 'Porte ARD' },
+  { id: 'bdcg', l: 'Bas de caisse G', c: 'M', d: 'bdc', p: 'bdc', court: 'Bas de caisse G' },
+  { id: 'bdcd', l: 'Bas de caisse D', c: 'M', d: 'bdc', p: 'bdc', court: 'Bas de caisse D' },
+  { id: 'pavillon', l: 'Pavillon', c: 'X', d: 'pavillon', p: 'pavillon', court: 'Pavillon' },
+  { id: 'ailearg', l: 'Aile ARG', c: 'L', d: 'ailear', p: 'ailear', court: 'Aile ARG' },
+  { id: 'aileard', l: 'Aile ARD', c: 'L', d: 'ailear', p: 'ailear', court: 'Aile ARD' },
+  { id: 'hayon', l: 'Hayon / coffre', c: 'L', d: 'hayon', p: 'hayon', court: 'Hayon / coffre' },
+  { id: 'pcar', l: 'Pare-chocs AR', c: 'P', d: 'pc', p: 'pcar', court: 'Pare-chocs AR' },
 ];
 export const EL = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
 

@@ -29,6 +29,22 @@ export function montantLigne(l, taux) {
   return num(l.t1) * num(taux.t1) + num(l.t2) * num(taux.t2) + p * num(taux.pt) + p * num(taux.ing);
 }
 
+// Prix moyen de la pièce d'un élément pour une catégorie de véhicule (0 = inconnu)
+export function prixPiece(elId, taux, cat) {
+  const el = EL[elId]; if (!el || !taux.prix) return 0;
+  return num(taux.prix[el.p]?.[cat]);
+}
+
+// Réparer ou changer ? Compare la ligne en réparation au coût d'un échange (heures proposées + pièce).
+export function comparerEchange(l, taux, cat) {
+  if (l.op !== 'rep') return null;
+  const piece = prixPiece(l.el, taux, cat); if (!piece) return null;
+  const rep = montantLigne(l, taux);
+  const ech = montantLigne(heuresProposees(l.el, 'ech'), taux) + piece;
+  const seuil = num(taux.seuil) || 80;
+  return { rep, ech, piece, conseil: rep >= ech * seuil / 100 };
+}
+
 export function prixBosse(b, taux) {
   const d = taux.dsp, q = Math.max(1, Math.round(num(b.q) || 1));
   const u = num(d[b.t]) * (1 + (b.e === 'libre' ? 0 : num(d[b.e])) / 100) * (1 + (b.alu ? num(d.alu) : 0) / 100);

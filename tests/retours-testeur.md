@@ -36,3 +36,9 @@ Ce que dit Gérard :
 - **Mal lisible** : les petits titres au-dessus des champs (NOM, VÉHICULE, IMMAT…), le n° de devis, « Brouillon », « Total TTC » : trop petits (11–12 px) sans mes lunettes.
 - **Mal lisible** : sur la voiture, « RÉTRO » dépasse de sa case des deux côtés.
 - Bien : le total en bas, toujours visible et gros. Les gros boutons − / +. Le récap clair. L'import avec aperçu avant d'ajouter me rassure.
+
+## Tours 8 et 9 – v1.0.7 (réparer ou changer, partage des réglages)
+- Tour 8 : tout passe, mais Gérard grogne. Les 4 gros boutons « type de véhicule » en haut repoussent la voiture : il doit faire défiler avant de toucher une porte. Dans le conseil d'échange, les prix sont en rouge : « on dirait que c'est une erreur ». Le message « ✓ Ajouté » cache un instant « Passer en échange ».
+- Corrigé : une seule ligne « Véhicule : Compacte › » qui ouvre une petite feuille avec des exemples de modèles ; prix du conseil en couleur normale ; le message « Ajouté » disparaît dès qu'il touche le niveau de dégât.
+- Tour 9 : 10 parcours sur 10 bons (clair et sombre), 0 problème. Gérard : « Là c'est clair : il me dit combien coûte chaque option et c'est moi qui choisis. »
+

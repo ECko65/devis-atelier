@@ -263,6 +263,60 @@ for (const mode of ['light', 'dark']) {
     if (!ok) noter(S, mode, 'bloquant', 'Hors ligne : ' + erreur);
     await ctx.close();
   }
+
+  // ---------- Scénario 5 : réparer ou changer, puis partage des réglages ----------
+  {
+    const S = 'S5 conseil et réglages';
+    const A = await contexte(mode);
+    await premierLancement(A.page, 'GR');
+    await A.page.locator('[data-act=nouveau]').tap();
+    // Gérard met son taux et le prix moyen d'une porte AV de citadine
+    await A.page.locator('[data-act=onglet][data-v=dev]').tap();
+    await A.page.locator('#taux summary').tap();
+    await A.page.locator('[data-taux=t1]').fill('70');
+    await A.page.locator('[data-taux="prix.porteav.cit"]').fill('400');
+    await A.page.locator('[data-taux="prix.porteav.cit"]').scrollIntoViewIfNeeded();
+    await capture(A.page, mode, 's5-prix-pieces');
+    await audit(A.page, S, mode, 'Prix des pièces');
+    await A.page.locator('[data-act=onglet][data-v=car]').tap();
+    const d = doigt(A.page);
+    await d.tap('[data-act=choisir-cat]', 'Véhicule');
+    await capture(A.page, mode, 's5-categorie');
+    await d.tap('[data-act=cat][data-v=cit]', 'Citadine');
+    await d.tap('path[data-zone=porteavd]', 'Porte AVD');
+    await d.tap('[data-act=niv][data-v=lourd]', 'Lourd');
+    const conseil = await A.page.locator('.alerte.conseil').isVisible();
+    await A.page.locator('.alerte.conseil, .note.comparer').first().scrollIntoViewIfNeeded().catch(() => {});
+    await capture(A.page, mode, 's5-conseil');
+    await audit(A.page, S, mode, 'Conseil échange');
+    let piece = '';
+    if (conseil) {
+      await d.tap('[data-act=passer-ech]', 'Passer en échange');
+      piece = await A.page.locator('[data-champ="pieces.0.prix"]').inputValue().catch(() => '');
+      await capture(A.page, mode, 's5-echange');
+    }
+    // Partage des réglages vers le téléphone des parents
+    await A.page.locator('[data-act=retour]').tap();
+    await A.page.locator('[data-act=menu]').tap();
+    await A.page.locator('[data-act=partager-reglages]').tap();
+    await A.page.locator('#txt-export').waitFor();
+    const texte = await A.page.locator('#txt-export').inputValue();
+    const B = await contexte(mode);
+    await premierLancement(B.page, 'MB');
+    const dB = doigt(B.page);
+    await dB.tap('[data-act=menu]', 'Menu');
+    await dB.tap('[data-act=importer]', 'Importer');
+    await B.page.locator('#txt-import').fill(texte);
+    await dB.tap('[data-act=lire-import]', 'Lire');
+    await capture(B.page, mode, 's5-reglages-recus');
+    await audit(B.page, S, mode, 'Réglages reçus');
+    await dB.tap('[data-act=reglages-ok]', 'Remplacer mes réglages');
+    const cfgB = await B.page.evaluate(() => ({ t1: window.__devis.cfg.t1, porte: window.__devis.cfg.prix.porteav.cit }));
+    const ok = conseil && piece === '400' && texte.startsWith('VZREGL1:') && cfgB.t1 === 70 && cfgB.porte === 400;
+    rapport.scenarios.push({ S, mode, conseil, piece, touchers_conseil: d.n, touchers_import: dB.n, cfgB, ok });
+    if (!ok) noter(S, mode, 'bloquant', `Conseil ${conseil}, pièce « ${piece} », réglages B ${JSON.stringify(cfgB)}`);
+    await A.ctx.close(); await B.ctx.close();
+  }
 }
 
 await navigateur.close(); serveur.close();

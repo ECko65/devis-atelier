@@ -1,6 +1,6 @@
 // Test du moteur de calcul (sans navigateur). Lancer : node tests/calcul.test.mjs
 import assert from 'node:assert/strict';
-import { calcul, dosageLigne, heuresProposees } from '../app/js/calcul.js';
+import { calcul, dosageLigne, heuresProposees, comparerEchange } from '../app/js/calcul.js';
 import { DEFAUTS } from '../app/js/donnees.js';
 const taux = JSON.parse(JSON.stringify(DEFAUTS));
 const vide = () => ({ lines: [], pieces: [], fon: {}, bos: [], dr: 0, rem: 0, taux });
@@ -28,4 +28,13 @@ assert.equal(c.nb, 5); assert.equal(r2(c.dspBrut), 610.25); assert.equal(r2(c.ds
 // 4. Dosage : teinte peu couvrante + raccord, peinture seule
 assert.deepEqual(dosageLigne({ el: 'porteavd', op: 'rep', peuCouv: true, raccord: true }, taux), { a: 80, b: 378, v: 440, pr: 0 });
 assert.deepEqual(dosageLigne({ el: 'capot', op: 'pei' }, taux), { a: 0, b: 280, v: 330, pr: 0 });
+// 5. Réparer ou changer : porte AVD, pièce citadine à 400 €
+const tx = JSON.parse(JSON.stringify(taux)); tx.prix.porteav.cit = 400;
+const porte = niv => ({ el: 'porteavd', op: 'rep', niv, ...heuresProposees('porteavd', 'rep', niv) });
+assert.equal(comparerEchange(porte('moyen'), taux, 'cit'), null); // prix inconnu : pas de comparaison
+let k = comparerEchange(porte('moyen'), tx, 'cit'); // réparer 9 h × 60 = 540 ; changer 7,5 h × 60 + 400 = 850
+assert.equal(k.rep, 540); assert.equal(k.ech, 850); assert.equal(k.conseil, false);
+k = comparerEchange(porte('lourd'), tx, 'cit'); // 11,5 h × 60 = 690 ≥ 80 % de 850 (680)
+assert.equal(k.rep, 690); assert.equal(k.conseil, true);
+assert.equal(comparerEchange({ ...porte('lourd'), op: 'ech' }, tx, 'cit'), null);
 console.log('Calcul : tous les tests passent.');
