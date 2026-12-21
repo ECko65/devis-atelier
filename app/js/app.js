@@ -14,6 +14,8 @@ const nb = n => (Math.round(num(n) * 100) / 100).toLocaleString('fr-FR');
 
 const LOGO = `<svg viewBox="300 300 1400 1400" fill="#fff" aria-hidden="true"><rect x="335" y="335" width="1330" height="1330" fill="none" stroke="#fff" stroke-width="70"/><polyline fill="none" stroke="#fff" stroke-width="36" points="920.79 1028.27 961.38 1028.27 973.74 1012.7 991.29 1019.5 1034.48 967.44 1077.67 1019.5 1095.22 1012.7 1107.58 1028.27 1148.16 1028.27"/><polygon points="1302.21 1155.37 1547.94 1155.37 1547.94 1305.82 988.59 1305.82 1122.9 1108.22 1334.19 1108.22 1302.21 1155.37"/><polygon points="711.04 949.77 525.01 949.77 404.51 673.78 601.69 673.78 711.04 949.77"/><polygon points="588.62 1104.32 895.11 1104.32 803.54 1310.07 678.43 1310.07 588.62 1104.32"/><polygon points="1565.45 673.78 1565.45 769.13 1442.92 949.77 1231.82 949.77 1317.42 823.81 1023.88 823.81 967.8 949.77 780.61 949.77 893.08 673.78 1565.45 673.78"/><polygon points="639.54 1046.07 565.65 1046.07 551.36 1010.47 639.54 1010.47"/><rect x="690.69" y="1010.47" width="75.89" height="35.6"/><rect x="817.73" y="1010.47" width="73.89" height="35.6"/><rect x="1177.33" y="1010.47" width="73.89" height="35.6"/><polygon points="1302.37 1046.07 1363.26 1046.07 1393.54 1010.47 1302.37 1010.47"/></svg>`;
 
+const ICO_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
+const ICO_RETOUR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5 4.5 12l6.5 6.5"/></svg>';
 // ---------- État ----------
 let cfg = null;          // taux et tarifs de l'appareil
 let appareil = null;     // { init, compteurs: {annee: n} }
@@ -160,7 +162,7 @@ function vAccueil() {
       <button class="plus" data-act="item-menu" data-id="${d.id}" aria-label="Actions sur ce devis">⋯</button></div>`;
   }).join('');
   return entete('Garage Villagomez', 'Mes devis', `<span class="logo">${LOGO}</span>`,
-    `<button class="ico" data-act="menu" aria-label="Menu">☰</button>`) + `<main>
+    `<button class="ico" data-act="menu" aria-label="Menu">${ICO_MENU}</button>`) + `<main>
     ${liste.length ? tableauBord() : accueilVide()}
     ${liste.length ? `<label class="recherche"><span aria-hidden="true">⌕</span><input id="recherche" type="search" placeholder="Chercher client ou immat" value="${esc(E.recherche)}" autocomplete="off"></label>` : ''}
     ${items || (liste.length ? `<p class="vide">Aucun devis ${E.filtre ? 'dans « ' + STATUTS[E.filtre] + ' »' : 'ne correspond'}.</p>` : '')}
@@ -195,7 +197,7 @@ function resumeDevis(d) {
 function vDevis() {
   const c = calcul(dev);
   const vues = { car: vCarrosserie, dsp: vDSP, dev: vOngletDevis };
-  return entete(dev.num, dev.cli || 'Nouveau devis', `<button class="ico" data-act="retour" aria-label="Retour à la liste">←</button>`) +
+  return entete(dev.num, dev.cli || 'Nouveau devis', `<button class="ico" data-act="retour" aria-label="Retour à la liste">${ICO_RETOUR}</button>`) +
     `<nav class="onglets"><div class="seg" role="tablist">
       ${[['car', 'Carrosserie'], ['dsp', 'DSP'], ['dev', 'Devis']].map(([k, l]) => `<button role="tab" aria-selected="${E.onglet === k}" data-act="onglet" data-v="${k}">${l}</button>`).join('')}
     </div></nav><main id="vue">${vues[E.onglet](c)}</main>

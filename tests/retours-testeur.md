@@ -76,3 +76,9 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Sur son iPhone, l'en-tête collait sous l'heure et se mélangeait au fondu de la barre d'état : 10 px d'air en plus sous la zone de l'heure.
 - Accueil : 4 cases Brouillons / Envoyés / Acceptés / Refusés (touchables pour filtrer la liste, retouchables pour tout revoir), puis « En décembre : N devis · X € acceptés ». Sans aucun devis : un guide « Ton premier devis » en 4 étapes.
 - Gérard : « Je vois tout de suite ce qui reste à envoyer. » 10 parcours sur 10, 0 problème. Non testé : le rendu réel sous l'encoche de l'iPhone (l'émulateur n'a pas de zone d'encoche).
+
+## Tour 12 – v1.0.10 (bords de l'écran, demandé par Corentin)
+- Le bandeau du haut monte maintenant jusqu'au bord de l'écran, derrière l'heure, sur une bande sombre texturée fixe : plus de flou sur le haut du bandeau, ni sur les onglets quand on fait défiler.
+- La barre du total et « Nouveau devis » sont collées en bas de l'écran (coins arrondis seulement en haut), sans vide sous elles.
+- Menu ☰ et flèche retour redessinés : traits plus épais, bien centrés, rond de 48 px.
+- Vérifié en simulant un iPhone à encoche (zone du haut 47 px, barre du bas 34 px), clair et sombre. Gérard : 10 parcours sur 10, 0 problème.
