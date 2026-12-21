@@ -24,7 +24,7 @@ const serveur = http.createServer((req, res) => {
 });
 await new Promise(r => serveur.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${serveur.address().port}`;
-const APP = BASE + '/app/';
+const APP = process.env.APP_URL || BASE + '/app/';
 
 const rapport = { tour: TOUR, moteur: MOTEUR.name(), date: new Date().toISOString(), scenarios: [], problemes: [] };
 const navigateur = await MOTEUR.launch();
