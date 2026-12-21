@@ -1,0 +1,14 @@
+# Liste blanche : le dépôt est public, seuls l'appli et ses tests partent.
+# (prototype/, SUIVI.md, charte/, donnees/… contiennent des données réelles : jamais publiés)
+/*
+!/.gitignore
+!/app/
+!/tests/
+!/package.json
+!/package-lock.json
+!/outils-version.sh
+!/README.md
+!/.github/
+tests/captures/
+node_modules/
+.DS_Store
