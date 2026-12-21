@@ -128,7 +128,7 @@ function entete(petit, titre, gauche = '', droite = '') {
 
 // ---------- Premier lancement ----------
 function vBienvenue() {
-  return entete('Garage Villagomez', 'Devis atelier', `<span class="logo">${LOGO}</span>`) + `<main class="bienvenue">
+  return entete('Garage Villagomez', 'CarDevis', `<span class="logo">${LOGO}</span>`) + `<main class="bienvenue">
   <h2 class="titre">Premier lancement</h2>
   <p>Tape tes initiales (2 ou 3 lettres). Elles finissent chaque numéro de devis, pour ne pas mélanger les devis de chaque téléphone.</p>
   <label class="champ"><span>Mes initiales</span><input id="init" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ex. CV" style="text-transform:uppercase;font-size:26px;font-weight:600"></label>
@@ -624,7 +624,7 @@ document.addEventListener('click', async e => {
       saisieFn = async val => { const ini = String(val).toUpperCase().replace(/[^A-Z]/g, ''); if (ini.length >= 2) { appareil.init = ini; await db.ecrireReglage('appareil', appareil); toast('Initiales enregistrées.'); } else toast('Mets au moins 2 lettres.'); };
       return;
     }
-    case 'apropos': return feuille(`<h3>À propos</h3><p>Devis atelier – version <b>${esc(VERSION)}</b>.</p><p>Les devis sont enregistrés sur ce téléphone uniquement. Pense à faire une sauvegarde complète de temps en temps.</p><p class="note">Garage Villagomez</p><div class="actions"><button class="btn second plein" data-act="fermer">Fermer</button></div>`);
+    case 'apropos': return feuille(`<h3>À propos</h3><p>CarDevis – version <b>${esc(VERSION)}</b>.</p><p>Les devis sont enregistrés sur ce téléphone uniquement. Pense à faire une sauvegarde complète de temps en temps.</p><p class="note">Garage Villagomez</p><div class="actions"><button class="btn second plein" data-act="fermer">Fermer</button></div>`);
     case 'maj': { const w = majEnAttente; majDemandee = true; if (w) { await ecrireMaintenant(); w.postMessage('maj'); } else location.reload(); return; }
     default: return;
   }

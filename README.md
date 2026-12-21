@@ -1,4 +1,4 @@
-# Devis atelier
+# CarDevis
 
 Petite appli web (PWA) pour faire des devis carrosserie / débosselage sans peinture depuis un téléphone, hors ligne.
 
