@@ -73,9 +73,9 @@ export const EL = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
 
 // Heures proposées [T1 dépose/repose, T2 tôlerie, peinture]
 // Base : prototype v1. Portes (D), ailes AR (A), pare-chocs (P), rétros (R) et échange de bas de caisse (M) ajustés le 26/12/2026
-// sur des temps d'expertise ; L (capot, hayon), S (ailes AV) et X (pavillon) restent ceux du prototype.
+// sur des temps d'expertise (porte en échange : 1,5 h de dépose/repose, usage du métier) ; L (capot, hayon), S (ailes AV) et X (pavillon) restent ceux du prototype.
 export const PRE = {
-  D: { leger: [0.5, 1, 2], moyen: [1, 2.5, 2.5], lourd: [1, 4, 3], ech: [3, 0, 2.5], pei: [0.5, 0.3, 2] },
+  D: { leger: [0.5, 1, 2], moyen: [1, 2.5, 2.5], lourd: [1, 4, 3], ech: [1.5, 0, 2.5], pei: [0.5, 0.3, 2] },
   A: { leger: [0.5, 1, 2], moyen: [1, 2.5, 2.5], lourd: [1, 4, 3], ech: [1.5, 0, 3], pei: [0, 0.3, 2] },
   L: { leger: [0, 1, 2.5], moyen: [0.5, 2.5, 3], lourd: [0.5, 4, 3.5], ech: [1.5, 0, 3], pei: [0, 0.3, 2.5] },
   S: { leger: [0, 0.8, 2], moyen: [0.3, 2, 2.5], lourd: [0.3, 3, 2.8], ech: [1, 0, 2.5], pei: [0, 0.3, 2] },

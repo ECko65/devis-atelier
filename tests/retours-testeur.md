@@ -110,3 +110,6 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 
 ## Tour 18 – v1.0.16
 - « Garage Villagomez » et le numéro de devis sont un peu plus gras dans le bandeau, accordés au cadre du logo. 10 parcours sur 10, aucun problème bloquant.
+
+## Tour 19 – v1.0.17
+- Porte en échange : dépose/repose ramenée à 1,5 h (usage du métier). Les autres heures de la v1.0.15 sont gardées. 10 parcours sur 10, aucun problème bloquant.

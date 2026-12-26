@@ -35,11 +35,11 @@ const sansPrix = JSON.parse(JSON.stringify(taux)); sansPrix.prix.porteav.cit = 0
 assert.equal(comparerEchange(porte('moyen'), sansPrix, 'cit'), null); // prix inconnu : pas de comparaison
 // Prix de référence (donnees/prix-pieces.md) : porte AV citadine 800 €, aile AV citadine 200 €
 assert.equal(taux.prix.porteav.cit, 800); assert.equal(taux.prix.aileav.cit, 200);
-assert.equal(comparerEchange(porte('lourd'), taux, 'cit').conseil, false); // 660 < 80 % de 1280
+assert.equal(comparerEchange(porte('lourd'), taux, 'cit').conseil, false); // 660 < 80 % de 1190
 assert.equal(comparerEchange({ el: 'aileavd', op: 'rep', niv: 'lourd', ...heuresProposees('aileavd', 'rep', 'lourd') }, taux, 'cit').conseil, true); // 534 ≥ 80 % de 560
-let k = comparerEchange(porte('moyen'), tx, 'cit'); // réparer 8,5 h × 60 = 510 ; changer 8 h × 60 + 300 = 780
-assert.equal(k.rep, 510); assert.equal(k.ech, 780); assert.equal(k.conseil, false);
-k = comparerEchange(porte('lourd'), tx, 'cit'); // 11 h × 60 = 660 ≥ 80 % de 780 (624)
+let k = comparerEchange(porte('moyen'), tx, 'cit'); // réparer 8,5 h × 60 = 510 ; changer 6,5 h × 60 + 300 = 690
+assert.equal(k.rep, 510); assert.equal(k.ech, 690); assert.equal(k.conseil, false);
+k = comparerEchange(porte('lourd'), tx, 'cit'); // 11 h × 60 = 660 ≥ 80 % de 690 (552)
 assert.equal(k.rep, 660); assert.equal(k.conseil, true);
 assert.equal(comparerEchange({ ...porte('lourd'), op: 'ech' }, tx, 'cit'), null);
 console.log('Calcul : tous les tests passent.');
