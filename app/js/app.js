@@ -161,7 +161,7 @@ function animerTotal() {
 }
 
 function entete(petit, titre, gauche = '', droite = '') {
-  return `<header class="entete grain">${LOGO.replace('<svg', '<svg class="filigrane"')}
+  return `<header class="entete grain${petit === 'Garage Villagomez' ? ' marque' : ''}">${LOGO.replace('<svg', '<svg class="filigrane"')}
     ${gauche}<div class="txt"><small>${esc(petit)}</small><b>${esc(titre)}</b></div>${droite}</header>`;
 }
 

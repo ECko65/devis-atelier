@@ -293,3 +293,9 @@ details.repli .dedans{animation:deplie .45s var(--doux)}
 .onglets{view-transition-name:onglets}
 ::view-transition-group(*){animation-duration:.45s;animation-timing-function:var(--doux)}
 .barre::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:var(--noir)}
+
+/* v1.0.18 : « Garage Villagomez » en grand, sur toute la largeur du bandeau */
+.entete.marque{flex-wrap:wrap;gap:8px 12px;padding-top:16px}
+.marque .txt{display:contents}
+.marque small{position:relative;order:-1;flex:0 0 100%;font-size:min(26px,calc((100vw - 56px)/17.5));line-height:1.25;letter-spacing:1px}
+.marque b{position:relative;flex:1}
