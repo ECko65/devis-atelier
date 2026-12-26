@@ -97,3 +97,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Les 44 prix de `donnees/prix-pieces.md` (prix publics constructeur, pièce neuve nue, € HT) sont les valeurs par défaut. Rétro = « coque seule ». Les devis et réglages déjà enregistrés avec des cases vides reprennent ces prix tout seuls.
 - Conseil d'échange avec une réparation lourde, au taux par défaut de 60 €/h et au seuil de 80 % : il apparaît pour les ailes AV, les rétros et les bas de caisse, ainsi que pour le pare-chocs AR d'un utilitaire. Il n'apparaît pas pour les portes, le capot, le hayon, les ailes AR, le pavillon ni le pare-chocs AV. Exemple : une porte AV de citadine coûte 690 € à réparer contre 1 250 € à changer (pièce à 800 €).
 - 10 parcours sur 10, 0 problème.
+
+## Tour 16 – v1.0.14 (le beige remplace le jaune moutarde, demandé par Corentin)
+- Sur fond noir et en mode sombre : numéros, montants et filets en beige #EAE1CF. Sur fond clair, le beige est illisible en texte : montants en noir, et beige en fond (pastille du numéro de devis, encadré « Échange conseillé »).
+- Trouvé et corrigé avant publication : texte invisible sur « Passer en échange » en mode sombre ; numéro de devis trop petit (12 px, remis à 13).
+- 10 parcours sur 10, 0 problème.

@@ -1,4 +1,4 @@
-// version 1.0.13
+// version 1.0.14
 // Service worker : tout en cache pour le hors ligne. Nouvelle version = nouveau cache.
 importScripts('version.js');
 const CACHE = 'devis-' + self.APP_VERSION;
