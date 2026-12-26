@@ -57,28 +57,32 @@ export const ELEMENTS = [
   { id: 'aileavd', l: 'Aile AVD', c: 'S', d: 'aileav', p: 'aileav', court: 'Aile AVD' },
   { id: 'retrog', l: 'Rétro G', c: 'R', d: 'retro', p: 'retro', court: 'Rétro G' },
   { id: 'retrod', l: 'Rétro D', c: 'R', d: 'retro', p: 'retro', court: 'Rétro D' },
-  { id: 'porteavg', l: 'Porte AVG', c: 'L', d: 'porte', p: 'porteav', court: 'Porte AVG' },
-  { id: 'porteavd', l: 'Porte AVD', c: 'L', d: 'porte', p: 'porteav', court: 'Porte AVD' },
-  { id: 'portearg', l: 'Porte ARG', c: 'L', d: 'porte', p: 'portear', court: 'Porte ARG' },
-  { id: 'porteard', l: 'Porte ARD', c: 'L', d: 'porte', p: 'portear', court: 'Porte ARD' },
+  { id: 'porteavg', l: 'Porte AVG', c: 'D', d: 'porte', p: 'porteav', court: 'Porte AVG' },
+  { id: 'porteavd', l: 'Porte AVD', c: 'D', d: 'porte', p: 'porteav', court: 'Porte AVD' },
+  { id: 'portearg', l: 'Porte ARG', c: 'D', d: 'porte', p: 'portear', court: 'Porte ARG' },
+  { id: 'porteard', l: 'Porte ARD', c: 'D', d: 'porte', p: 'portear', court: 'Porte ARD' },
   { id: 'bdcg', l: 'Bas de caisse G', c: 'M', d: 'bdc', p: 'bdc', court: 'Bas de caisse G' },
   { id: 'bdcd', l: 'Bas de caisse D', c: 'M', d: 'bdc', p: 'bdc', court: 'Bas de caisse D' },
   { id: 'pavillon', l: 'Pavillon', c: 'X', d: 'pavillon', p: 'pavillon', court: 'Pavillon' },
-  { id: 'ailearg', l: 'Aile ARG', c: 'L', d: 'ailear', p: 'ailear', court: 'Aile ARG' },
-  { id: 'aileard', l: 'Aile ARD', c: 'L', d: 'ailear', p: 'ailear', court: 'Aile ARD' },
+  { id: 'ailearg', l: 'Aile ARG', c: 'A', d: 'ailear', p: 'ailear', court: 'Aile ARG' },
+  { id: 'aileard', l: 'Aile ARD', c: 'A', d: 'ailear', p: 'ailear', court: 'Aile ARD' },
   { id: 'hayon', l: 'Hayon / coffre', c: 'L', d: 'hayon', p: 'hayon', court: 'Hayon / coffre' },
   { id: 'pcar', l: 'Pare-chocs AR', c: 'P', d: 'pc', p: 'pcar', court: 'Pare-chocs AR' },
 ];
 export const EL = Object.fromEntries(ELEMENTS.map(e => [e.id, e]));
 
-// Heures proposées [T1 dépose/repose, T2 tôlerie, peinture] – repris tels quels du prototype v1
+// Heures proposées [T1 dépose/repose, T2 tôlerie, peinture]
+// Base : prototype v1. Portes (D), ailes AR (A), pare-chocs (P), rétros (R) et échange de bas de caisse (M) ajustés le 26/12/2026
+// sur des temps d'expertise ; L (capot, hayon), S (ailes AV) et X (pavillon) restent ceux du prototype.
 export const PRE = {
+  D: { leger: [0.5, 1, 2], moyen: [1, 2.5, 2.5], lourd: [1, 4, 3], ech: [3, 0, 2.5], pei: [0.5, 0.3, 2] },
+  A: { leger: [0.5, 1, 2], moyen: [1, 2.5, 2.5], lourd: [1, 4, 3], ech: [1.5, 0, 3], pei: [0, 0.3, 2] },
   L: { leger: [0, 1, 2.5], moyen: [0.5, 2.5, 3], lourd: [0.5, 4, 3.5], ech: [1.5, 0, 3], pei: [0, 0.3, 2.5] },
   S: { leger: [0, 0.8, 2], moyen: [0.3, 2, 2.5], lourd: [0.3, 3, 2.8], ech: [1, 0, 2.5], pei: [0, 0.3, 2] },
-  M: { leger: [0, 0.8, 1.8], moyen: [0, 1.8, 2.2], lourd: [0.3, 3, 2.5], ech: [2, 0, 2.5], pei: [0, 0.3, 1.8] },
-  P: { leger: [0.5, 0.7, 2], moyen: [0.8, 1.5, 2.5], lourd: [0.8, 2.5, 2.8], ech: [0.8, 0, 2.5], pei: [0.5, 0.3, 2.2] },
+  M: { leger: [0, 0.8, 1.8], moyen: [0, 1.8, 2.2], lourd: [0.3, 3, 2.5], ech: [2, 5, 2.5], pei: [0, 0.3, 1.8] },
+  P: { leger: [1, 0.7, 2], moyen: [1.5, 1.5, 2.5], lourd: [1.5, 2.5, 2.8], ech: [1.5, 0, 2.5], pei: [1, 0.3, 2.2] },
   X: { leger: [0, 1.5, 3.5], moyen: [0.5, 3, 4], lourd: [1, 5, 4.5], ech: [6, 0, 4.5], pei: [0, 0.5, 3.5] },
-  R: { leger: [0, 0.3, 0.8], moyen: [0.2, 0.5, 1], lourd: [0.3, 0.8, 1], ech: [0.3, 0, 1], pei: [0.2, 0.2, 0.8] },
+  R: { leger: [0.5, 0.3, 0.5], moyen: [0.5, 0.5, 0.5], lourd: [0.5, 0.8, 0.5], ech: [0.5, 0, 0.5], pei: [0.5, 0.2, 0.5] },
 };
 
 export const OPS = { rep: 'Réparation + peinture', ech: 'Échange + peinture', pei: 'Peinture seule' };

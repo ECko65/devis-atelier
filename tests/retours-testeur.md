@@ -102,3 +102,8 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Sur fond noir et en mode sombre : numéros, montants et filets en beige #EAE1CF. Sur fond clair, le beige est illisible en texte : montants en noir, et beige en fond (pastille du numéro de devis, encadré « Échange conseillé »).
 - Trouvé et corrigé avant publication : texte invisible sur « Passer en échange » en mode sombre ; numéro de devis trop petit (12 px, remis à 13).
 - 10 parcours sur 10, 0 problème.
+
+## Tour 17 – v1.0.15 (heures ajustées sur des temps d'expertise)
+- Porte en échange : dépose/repose 3 h au lieu de 1,5 h (dégarnir et regarnir compris). Dépose ajoutée aussi en réparation (0,5 à 1 h). Peinture un peu réduite sur portes et ailes AR. Pare-chocs, rétros et échange de bas de caisse ajustés.
+- Les totaux attendus des parcours ont été recalculés à la main (741,60 € et 712,80 €). L'écart signalé avec le prototype est normal : ses heures ne servent plus de référence.
+- 10 parcours sur 10, aucun problème bloquant.

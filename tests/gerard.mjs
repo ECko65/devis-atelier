@@ -122,7 +122,7 @@ for (const mode of ['light', 'dark']) {
     await capture(page, mode, 's1-dsp');
     await audit(page, S, mode, 'DSP');
     const total = await ttc(page);
-    const attendu = eur(777.6);
+    const attendu = eur(741.6);
     const proto = await totalPrototype(ctx, CFG_PROTO, { cli: '', veh: '', imm: '', lines: [{ el: 'Porte AVD', op: 'rep', niv: 'moyen', t1: 0.5, t2: 2.5, p: 3 }], pieces: [], fon: {}, bos: [{ t: 'm', e: 'libre', alu: false, q: 2 }], dr: 0, rem: 0, ok: { pe: true, pli: true, acc: true } });
     await d.tap('[data-act=voir-devis]', 'Bouton Devis');
     await capture(page, mode, 's1-onglet-devis', true);
@@ -168,7 +168,7 @@ for (const mode of ['light', 'dark']) {
     await d.tap('#taux summary', 'Taux et tarifs');
     await capture(page, mode, 's2-taux', true);
     await audit(page, S, mode, 'Taux et tarifs');
-    const total = await ttc(page), attendu = eur(667.44);
+    const total = await ttc(page), attendu = eur(712.80);
     rapport.scenarios.push({ S, mode, touchers: d.n, total, attendu, ok: total === attendu });
     if (total !== attendu) noter(S, mode, 'bloquant', `Total ${total} au lieu de ${attendu}`);
     await ctx.close();
@@ -275,7 +275,7 @@ for (const mode of ['light', 'dark']) {
     await A.page.locator('[data-act=onglet][data-v=dev]').tap();
     await A.page.locator('#taux summary').tap();
     await A.page.locator('[data-taux=t1]').fill('70');
-    await A.page.locator('[data-taux="prix.porteav.cit"]').fill('400');
+    await A.page.locator('[data-taux="prix.porteav.cit"]').fill('300');
     await A.page.locator('[data-taux="prix.porteav.cit"]').scrollIntoViewIfNeeded();
     await capture(A.page, mode, 's5-prix-pieces');
     await audit(A.page, S, mode, 'Prix des pièces');
@@ -313,7 +313,7 @@ for (const mode of ['light', 'dark']) {
     await audit(B.page, S, mode, 'Réglages reçus');
     await dB.tap('[data-act=reglages-ok]', 'Remplacer mes réglages');
     const cfgB = await B.page.evaluate(() => ({ t1: window.__devis.cfg.t1, porte: window.__devis.cfg.prix.porteav.cit }));
-    const ok = conseil && piece === '400' && texte.startsWith('VZREGL1:') && cfgB.t1 === 70 && cfgB.porte === 400;
+    const ok = conseil && piece === '300' && texte.startsWith('VZREGL1:') && cfgB.t1 === 70 && cfgB.porte === 300;
     rapport.scenarios.push({ S, mode, conseil, piece, touchers_conseil: d.n, touchers_import: dB.n, cfgB, ok });
     if (!ok) noter(S, mode, 'bloquant', `Conseil ${conseil}, pièce « ${piece} », réglages B ${JSON.stringify(cfgB)}`);
     await A.ctx.close(); await B.ctx.close();
