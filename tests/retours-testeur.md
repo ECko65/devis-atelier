@@ -107,3 +107,6 @@ Mesures sur l'appli en ligne, iPhone 13 simulé (écran utile 390 × 664 px).
 - Porte en échange : dépose/repose 3 h au lieu de 1,5 h (dégarnir et regarnir compris). Dépose ajoutée aussi en réparation (0,5 à 1 h). Peinture un peu réduite sur portes et ailes AR. Pare-chocs, rétros et échange de bas de caisse ajustés.
 - Les totaux attendus des parcours ont été recalculés à la main (741,60 € et 712,80 €). L'écart signalé avec le prototype est normal : ses heures ne servent plus de référence.
 - 10 parcours sur 10, aucun problème bloquant.
+
+## Tour 18 – v1.0.16
+- « Garage Villagomez » et le numéro de devis sont un peu plus gras dans le bandeau, accordés au cadre du logo. 10 parcours sur 10, aucun problème bloquant.
